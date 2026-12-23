@@ -3,8 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include <ctype.h>
-int main()
+void main()
 {
  printf("fk eslam\n");
-    return 0;
 }
