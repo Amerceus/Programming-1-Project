@@ -1,9 +1,9 @@
 #ifndef TYPES_H
 #define TYPES_H
 
-#define BOARD_ROWS       6
-#define BOARD_COLS       7
-#define MAX_MOVES        (BOARD_ROWS * BOARD_COLS) /* 42 playable cells */
+#define ROWS       6
+#define COLS       7
+#define MAX_MOVES        (ROWS * COLS) /* 42 playable cells */
 
 #define EMPTY_CELL       ' '
 #define FILE_EMPTY_CELL  '.'
@@ -92,7 +92,7 @@ typedef struct {
     int         moveCount;                    /* 0..42 */
     int         isLoadedGame;                 /* 1 if resumed from file, 0 if new */
     char        timestamp[MAX_TIMESTAMP + 1]; /* Start or latest save time */
-    char        board[BOARD_ROWS][BOARD_COLS];
+    char        board[ROWS][COLS];
     Player      player1;
     Player      player2;
     MoveHistory history;
@@ -119,7 +119,7 @@ typedef struct {
     int  player1Score;
     char player2Name[MAX_FULL_NAME + 1];
     int  player2Score;
-    int  outcome;                      /* OUTCOME_DRAW, OUTCOME_P1_WIN, OUTCOME_P2_WIN */
+    int  outcome;                      /* DRAW, P1_WIN, P2_WIN */
 } MatchRecord;
 
 #endif /* TYPES_H */
