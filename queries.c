@@ -29,35 +29,43 @@ static void formatColName(const char *name, char *out, int width)
     }
 }
 
-void sortByHighestScore(void)
+void readPlayers(PlayerProfile players[], int *playerCount)
 {
     FILE *fplayers=fopen(PLAYERS_FILE, "r");
-    if(fplayers==NULL)
-    {
-        printf("Error: Could not open players file.\n");
-        return;
-    }
-
-    PlayerProfile players[MAX_PLAYERS];
+        if(fplayers==NULL)
+        {
+            printf("Error: Could not open players file.\n");
+            *playerCount = 0;
+            return;
+        }
     char playerLine[MAX_LINE_LEN + 1];
-    int playerCount = 0;
-    for(playerCount=0;playerCount<MAX_PLAYERS;playerCount++)
+    
+    for (*playerCount=0; *playerCount<MAX_PLAYERS; (*playerCount)++)
     {
         if(fgets(playerLine, sizeof(playerLine), fplayers)==NULL)
             break;
             
-        if(sscanf(playerLine, "%99[^|]|%d|%d|%d|%d|%d|%d", players[playerCount].fullName, &players[playerCount].age, &players[playerCount].matchesPlayed, &players[playerCount].wins, &players[playerCount].losses, &players[playerCount].draws, &players[playerCount].highestScore) != 7)
+        if(sscanf(playerLine, "%99[^|]|%d|%d|%d|%d|%d|%d", players[*playerCount].fullName, &players[*playerCount].age, &players[*playerCount].matchesPlayed, &players[*playerCount].wins, &players[*playerCount].losses, &players[*playerCount].draws, &players[*playerCount].highestScore) != 7)
         {
             printf("Error: Invalid player data format.\n");
             fclose(fplayers);
+            *playerCount = 0;
             return;
         }
     }
     fclose(fplayers);
+}
 
-    for(int i=0; i<playerCount-1; i++)
+PlayerProfile *sortByHighestScore(int *playerCount)
+{
+    PlayerProfile *players=malloc(sizeof(PlayerProfile) * MAX_PLAYERS);
+    if(players == NULL)
+        return NULL;
+    readPlayers(players, playerCount);
+
+    for(int i=0; i<*playerCount-1; i++)
     {
-        for(int j=i+1; j<playerCount; j++)
+        for(int j=i+1; j<*playerCount; j++)
         {
             if(players[i].highestScore < players[j].highestScore)
             {
@@ -73,6 +81,19 @@ void sortByHighestScore(void)
             }
         }
     }
+    return players;
+}
+
+void printHighestScore(void)
+{
+    int playerCount = 0;
+    PlayerProfile *players=sortByHighestScore(&playerCount);
+    if(playerCount <= 0)
+    {
+        free(players);
+        return;
+    }
+
     int maxLength = longestNameLength(players, playerCount);
     if(maxLength < 8)
         maxLength = 8;
@@ -92,6 +113,7 @@ void sortByHighestScore(void)
         formatColName(players[i].fullName, playerFormat, maxLength);
         printf(COLOR_WHITE "%-5d" COLOR_RED "|" COLOR_BLUE " %-*s " COLOR_RED "|" COLOR_WHITE " %-3d " COLOR_RED "|" COLOR_WHITE " %-14d " COLOR_RED "|" COLOR_WHITE " %-2d - %-2d - %-1d " COLOR_RED "|" COLOR_WHITE " %-14d " COLOR_RESET "\n", i+1, maxLength, playerFormat, players[i].age, players[i].matchesPlayed, players[i].wins, players[i].losses, players[i].draws, players[i].highestScore);
     }
+    free(players);
     getchar();
 }
 
@@ -101,31 +123,12 @@ void searchByPlayerName(void)
     printf(COLOR_YELLOW "Enter the full name of the player to search: " COLOR_RESET);
     gets(searchName);
 
-    FILE *fplayers=fopen(PLAYERS_FILE, "r");
-    if(fplayers==NULL)
-    {
-        printf("Error: Could not open players file.\n");
-        return;
-    }
     PlayerProfile players[MAX_PLAYERS];
-    char playerLine[MAX_LINE_LEN + 1];
-    char playerName[MAX_FULL_NAME + 1];
     int playerCount = 0;
-    for (playerCount=0; playerCount<MAX_PLAYERS; playerCount++)
-    {
-        if(fgets(playerLine, sizeof(playerLine), fplayers)==NULL)
-            break;
-            
-        if(sscanf(playerLine, "%99[^|]|%d|%d|%d|%d|%d|%d", players[playerCount].fullName, &players[playerCount].age, &players[playerCount].matchesPlayed, &players[playerCount].wins, &players[playerCount].losses, &players[playerCount].draws, &players[playerCount].highestScore) != 7)
-        {
-            printf("Error: Invalid player data format.\n");
-            fclose(fplayers);
-            return;
-        }
-    }
-    fclose(fplayers);
+    readPlayers(players, &playerCount);
 
     int i, j, check=0;
+    char playerName[MAX_FULL_NAME + 1];
     for (j=0; searchName[j] != '\0'; j++)
         {
             searchName[j] = tolower(searchName[j]);
@@ -253,8 +256,62 @@ void searchByPlayerName(void)
     getchar();
 }
 
+void highestScoreLookup(void)
+{   
+    MatchRecord matches[MAX_MATCHES];
+    FILE *fmatches=fopen(MATCH_HISTORY_FILE, "r");
+    if(fmatches==NULL)
+    {
+        printf("Error: Could not open match history file.\n");
+        return;
+    }
+    int matchCount = 0;
+    char matchLine[MAX_LINE_LEN + 1];
+    for (matchCount=0; matchCount<MAX_MATCHES; matchCount++)
+    {
+        if(fgets(matchLine, sizeof(matchLine), fmatches)==NULL)
+            break;
+
+        if(sscanf(matchLine, "%d|%31[^|]|%15[^|]|%d|%99[^|]|%d|%99[^|]|%d|%d", &matches[matchCount].gameId, matches[matchCount].timestamp, matches[matchCount].date, &matches[matchCount].mode, matches[matchCount].player1Name, &matches[matchCount].player1Score, matches[matchCount].player2Name, &matches[matchCount].player2Score, &matches[matchCount].outcome) != 9)
+        {
+            printf("Error: Invalid match data format.\n");
+            fclose(fmatches);
+            return;
+        }
+    }
+    fclose(fmatches);
+    if(matchCount == 0)
+    {
+        printf(COLOR_RED "No recorded matches yet.\n" COLOR_RESET);
+        return;
+    }
+
+    int i=0, maxScore=0;
+    for (i=0; i<matchCount; i++)
+    {
+        if(matches[i].player1Score > maxScore)
+            maxScore = matches[i].player1Score;
+        if(matches[i].player2Score > maxScore)
+            maxScore = matches[i].player2Score;
+    }
+
+    printf(COLOR_YELLOW "=== Highest Score Lookup ===" COLOR_RESET "\n");
+    printf(COLOR_BLUE "Highest Single-Match Score: %d" COLOR_RESET "\n", maxScore);
+    for (i=0; i < matchCount; i++)
+    {
+        if(matches[i].player1Score == maxScore)
+        {
+            printf(COLOR_BLUE "%s" COLOR_RESET " | Game ID: " COLOR_WHITE "%d" COLOR_RESET" | Opponent: " COLOR_BLUE "%s" COLOR_RESET " | " COLOR_WHITE "%s" COLOR_RESET "\n",matches[i].player1Name, matches[i].gameId,matches[i].player2Name, matches[i].timestamp);
+        }
+    if(matches[i].player2Score == maxScore)
+        {
+            printf(COLOR_BLUE "%s" COLOR_RESET " | Game ID: " COLOR_WHITE "%d" COLOR_RESET" | Opponent: " COLOR_BLUE "%s" COLOR_RESET " | " COLOR_WHITE "%s" COLOR_RESET "\n",matches[i].player2Name, matches[i].gameId,matches[i].player1Name, matches[i].timestamp);
+        }
+    }
+}
+
 int main()
 {
-    sortByHighestScore();
+    highestScoreLookup();
     return 0;
 }
