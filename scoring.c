@@ -14,7 +14,6 @@ static int pointsForChain(int length) {
 }
 
 int calculatePlayerScore(const char board[ROWS][COLS], char piece) {
-    /* Four unique scan directions: right, down, diag-down-right, diag-down-left */
     const int dr[4] = {0, 1, 1, 1};
     const int dc[4] = {1, 0, 1, -1};
 
