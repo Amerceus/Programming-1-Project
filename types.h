@@ -1,14 +1,12 @@
 #ifndef TYPES_H
 #define TYPES_H
 
-#define ROWS       6
-#define COLS       7
-#define MAX_MOVES        (ROWS * COLS) /* 42 playable cells */
 
-#define EMPTY_CELL       ' '
+
+
+
 #define FILE_EMPTY_CELL  '.'
-#define P1_PIECE         'X'
-#define P2_PIECE         'O'
+
 
 #define SCORE_CHAIN_4    100
 #define SCORE_CHAIN_5    150
