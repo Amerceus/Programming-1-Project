@@ -1,4 +1,4 @@
-#include "scoring.h"
+#include "types.h"
 static int inBounds(int r, int c) {
     return (r >= 0 && r < ROWS && c >= 0 && c < COLS);
 }
