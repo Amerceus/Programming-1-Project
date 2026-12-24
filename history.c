@@ -33,10 +33,7 @@ static int undoSingleStep(MoveHistory *h, char board[ROWS][COLS], int *currentTu
     *currentTurn = m.player;
     return 1;
 }
-static int redoSingleStep(MoveHistory *h,
-                          char board[ROWS][COLS],
-                          int *currentTurn,
-                          int *movesCount) {
+static int redoSingleStep(MoveHistory *h, char board[ROWS][COLS], int *currentTurn, int *movesCount) {
     if (!canRedo(h)) {
         return 0;
     }
