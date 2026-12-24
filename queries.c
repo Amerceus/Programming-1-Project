@@ -5,6 +5,30 @@
 #include "queries.h"
 #include "types.h"
 
+int longestNameLength(PlayerProfile players[], int playerCount)
+{
+    int maxLength = 0;
+    for(int i=0; i<playerCount; i++)
+    { 
+        if(strlen(players[i].fullName) > maxLength)
+            maxLength = strlen(players[i].fullName);
+    }
+    return maxLength;
+}
+
+static void formatColName(const char *name, char *out, int width)
+{
+    if (strlen(name) > width)
+    {
+        strncpy(out, name, width - 3);
+        strcpy(out + (width - 3), "...");
+    }
+    else
+    {
+        strcpy(out, name);
+    }
+}
+
 void sortByHighestScore(void)
 {
     FILE *fplayers=fopen(PLAYERS_FILE, "r");
@@ -49,14 +73,24 @@ void sortByHighestScore(void)
             }
         }
     }
+    int maxLength = longestNameLength(players, playerCount);
+    if(maxLength < 8)
+        maxLength = 8;
+    if(maxLength > MAX_COL_NAME)
+        maxLength = MAX_COL_NAME;
 
     printf(COLOR_YELLOW "=== Leaderboard ===" COLOR_RESET "\n");
-    printf(COLOR_BLUE "%-4s | %-20s | %-3s | %-13s | %-9s | %-14s" COLOR_RESET "\n", "Rank", "Name", "Age", "Matches Played", "W  - L  - D", "Highest Score");
-    printf(COLOR_RED "-----+----------------------+-----+----------------+-------------+--------------" COLOR_RESET "\n");
+    printf(COLOR_BLUE "%-4s | %-*s | %-3s | %-13s | %-9s | %-14s" COLOR_RESET "\n", "Rank", maxLength, "Name", "Age", "Matches Played", "W  - L  - D", "Highest Score");
+    printf(COLOR_RED "-----+" COLOR_RESET);
+    for (int i=0; i<maxLength+2; i++)
+        printf(COLOR_RED "-");
+    printf(COLOR_RED "+-----+----------------+-------------+--------------" COLOR_RESET "\n");
 
+    char playerFormat[MAX_COL_NAME + 1];
     for(int i=0; i<playerCount; i++)
     {
-        printf(COLOR_WHITE "%-5d" COLOR_RED "|" COLOR_BLUE " %-20s " COLOR_RED "|" COLOR_WHITE " %-3d " COLOR_RED "|" COLOR_WHITE " %-14d " COLOR_RED "|" COLOR_WHITE " %-2d - %-2d - %-1d " COLOR_RED "|" COLOR_WHITE " %-14d " COLOR_RESET "\n", i+1, players[i].fullName, players[i].age, players[i].matchesPlayed, players[i].wins, players[i].losses, players[i].draws, players[i].highestScore);
+        formatColName(players[i].fullName, playerFormat, maxLength);
+        printf(COLOR_WHITE "%-5d" COLOR_RED "|" COLOR_BLUE " %-*s " COLOR_RED "|" COLOR_WHITE " %-3d " COLOR_RED "|" COLOR_WHITE " %-14d " COLOR_RED "|" COLOR_WHITE " %-2d - %-2d - %-1d " COLOR_RED "|" COLOR_WHITE " %-14d " COLOR_RESET "\n", i+1, maxLength, playerFormat, players[i].age, players[i].matchesPlayed, players[i].wins, players[i].losses, players[i].draws, players[i].highestScore);
     }
     getchar();
 }
@@ -77,7 +111,7 @@ void searchByPlayerName(void)
     char playerLine[MAX_LINE_LEN + 1];
     char playerName[MAX_FULL_NAME + 1];
     int playerCount = 0;
-    for(playerCount=0;playerCount<MAX_PLAYERS;playerCount++)
+    for (playerCount=0; playerCount<MAX_PLAYERS; playerCount++)
     {
         if(fgets(playerLine, sizeof(playerLine), fplayers)==NULL)
             break;
@@ -92,11 +126,11 @@ void searchByPlayerName(void)
     fclose(fplayers);
 
     int i, j, check=0;
-    for(j=0; searchName[j] != '\0'; j++)
+    for (j=0; searchName[j] != '\0'; j++)
         {
             searchName[j] = tolower(searchName[j]);
         }
-    for(i=0; i<playerCount; i++)
+    for (i=0; i<playerCount; i++)
     {
         for(j=0; players[i].fullName[j] != '\0'; j++)
         {
@@ -133,7 +167,7 @@ void searchByPlayerName(void)
     }
     int matchCount = 0;
     char matchLine[MAX_LINE_LEN + 1];
-    for(matchCount=0;matchCount<MAX_MATCHES;matchCount++)
+    for (matchCount=0; matchCount<MAX_MATCHES; matchCount++)
     {
         if(fgets(matchLine, sizeof(matchLine), fmatches)==NULL)
             break;
@@ -150,15 +184,15 @@ void searchByPlayerName(void)
     int playerMatchCount = 0;
     char player1Name[MAX_FULL_NAME + 1];
     char player2Name[MAX_FULL_NAME + 1];
-    for(i=0; i<matchCount; i++)
+    for (i=0; i<matchCount; i++)
     {
-        for(j=0; matches[i].player1Name[j] != '\0'; j++)
+        for (j=0; matches[i].player1Name[j] != '\0'; j++)
         {
             player1Name[j] = tolower(matches[i].player1Name[j]);
         }
         player1Name[j]='\0';
 
-        for(j=0; matches[i].player2Name[j] != '\0'; j++)
+        for (j=0; matches[i].player2Name[j] != '\0'; j++)
         {
             player2Name[j] = tolower(matches[i].player2Name[j]);
         }
@@ -170,9 +204,9 @@ void searchByPlayerName(void)
         }
     }
 
-    for(int i=0; i<playerMatchCount-1; i++)
+    for (int i=0; i<playerMatchCount-1; i++)
     {
-        for(int j=i+1; j<playerMatchCount; j++)
+        for (int j=i+1; j<playerMatchCount; j++)
         {
             if(strcmp(playerMatches[i].timestamp, playerMatches[j].timestamp) > 0)
             {
@@ -182,21 +216,45 @@ void searchByPlayerName(void)
             }
         }
     }
+    int maxLength = longestNameLength(players, playerCount);
+    if(maxLength < 8)
+        maxLength = 8;
+    if(maxLength > MAX_COL_NAME)
+        maxLength = MAX_COL_NAME;
+
     printf(COLOR_YELLOW "=== Match History ===" COLOR_RESET "\n");
-    printf(COLOR_BLUE "%-4s | %-19s | %-5s | %-20s | %-5s | %-20s | %-5s | %-7s" COLOR_RESET "\n", "ID", "Timestamp", "Mode", "Player 1", "Score", "Player 2", "Score", "Outcome");
-    printf(COLOR_RED "-----+---------------------+-------+----------------------+-------+----------------------+-------+---------" COLOR_RESET "\n");
-    for(i=0; i<playerMatchCount; i++)
+    printf(COLOR_BLUE "%-4s | %-19s | %-5s | %-*s | %-5s | %-*s | %-5s | %-7s" COLOR_RESET "\n", "ID", "Timestamp", "Mode", maxLength, "Player 1", "Score", maxLength, "Player 2", "Score", "Outcome");
+    printf(COLOR_RED "-----+---------------------+-------+");
+    for (int i = 0; i < maxLength + 2; i++)
+        printf("-");
+        printf("+-------+");
+    for (int i = 0; i < maxLength + 2; i++)
+        printf("-");
+    printf("+-------+---------" COLOR_RESET "\n");
+
+    char player1Format[MAX_COL_NAME + 1];
+    char player2Format[MAX_COL_NAME + 1];
+
+    for (i=0; i<playerMatchCount; i++)
     {
         const char *modeStr = (playerMatches[i].mode == MODE_PVP) ? "PVP" : "PVC";
         const char *outcomeStr;
+        formatColName(playerMatches[i].player1Name, player1Format, maxLength);
+        formatColName(playerMatches[i].player2Name, player2Format, maxLength);
         if(playerMatches[i].outcome == DRAW)
             outcomeStr = "Draw";
         else if(playerMatches[i].outcome == P1_WIN)
             outcomeStr = "P1 Win";
         else
             outcomeStr = "P2 Win";
-        printf(COLOR_WHITE "%-4d " COLOR_RED "|" COLOR_WHITE " %-19s " COLOR_RED "|" COLOR_WHITE " %-6s" COLOR_RED "|" COLOR_BLUE " %-20s " COLOR_RED "|" COLOR_WHITE " %-5d " COLOR_RED "|" COLOR_BLUE " %-20s " COLOR_RED "|" COLOR_WHITE " %-5d " COLOR_RED "|" COLOR_WHITE " %-7s" COLOR_RESET "\n", playerMatches[i].gameId, playerMatches[i].timestamp, modeStr, playerMatches[i].player1Name, playerMatches[i].player1Score, playerMatches[i].player2Name, playerMatches[i].player2Score, outcomeStr);
+        printf(COLOR_WHITE "%-4d " COLOR_RED "|" COLOR_WHITE " %-19s " COLOR_RED "|" COLOR_WHITE " %-6s" COLOR_RED "|" COLOR_BLUE " %-*s " COLOR_RED "|" COLOR_WHITE " %-5d " COLOR_RED "|" COLOR_BLUE " %-*s " COLOR_RED "|" COLOR_WHITE " %-5d " COLOR_RED "|" COLOR_WHITE " %-7s" COLOR_RESET "\n", playerMatches[i].gameId, playerMatches[i].timestamp, modeStr, maxLength, player1Format, playerMatches[i].player1Score, maxLength, player2Format, playerMatches[i].player2Score, outcomeStr);
     }
 
     getchar();
+}
+
+int main()
+{
+    sortByHighestScore();
+    return 0;
 }
