@@ -309,9 +309,3 @@ void highestScoreLookup(void)
         }
     }
 }
-
-int main()
-{
-    highestScoreLookup();
-    return 0;
-}
