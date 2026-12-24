@@ -31,6 +31,7 @@
 
 #define MAX_NAME_PART    31
 #define MAX_FULL_NAME    99
+#define MAX_COL_NAME     30
 #define MAX_TIMESTAMP    31  /* "YYYY-MM-DD HH:MM:SS" */
 #define MAX_DATE         15  /* "DD/MM/YYYY" */
 #define MAX_FILENAME     63  /* "game_1001.txt" */
