@@ -1,13 +1,7 @@
 #ifndef HISTORY_H
 #define HISTORY_H
+#include "types.h"
 #include "scoring.h"
-#define MAX_MOVES (ROWS * COLS)
-typedef struct {
-    int row;
-    int col;
-    char piece;
-    int player;
-} Move;
 typedef struct {
     Move undoStack[MAX_MOVES];
     int undoTop;

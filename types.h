@@ -1,10 +1,10 @@
 #ifndef TYPES_H
 #define TYPES_H
 
-
 #define ROWS       6
 #define COLS       7
-#define MAX_MOVES        (ROWS * COLS) /* 42 playable cells */
+#define MAX_MOVES  (ROWS * COLS) /* 42 playable cells */
+#define MAX_NAME   100
 
 #define EMPTY_CELL       ' '
 #define FILE_EMPTY_CELL  '.'
@@ -47,11 +47,6 @@
 #define MIN_AGE          5
 #define MAX_AGE          120
 
-/* 
-  Color Codes
-    BLUE  : Player names, ages, and player headers
-    RED   : Board grid lines, borders, and dividers
-    WHITE : Game pieces ('X' and 'O') inside the board cells */
 #define COLOR_RESET      "\x1b[0m"
 #define COLOR_BLUE       "\x1b[1;34m"
 #define COLOR_RED        "\x1b[1;31m"
@@ -59,69 +54,61 @@
 #define COLOR_YELLOW     "\x1b[1;33m"
 #define COLOR_GREEN      "\x1b[1;32m"
 
-/* Active player inside a match (PvP or PvC) */
 typedef struct {
-    char firstName[MAX_NAME_PART + 1];
-    char middleName[MAX_NAME_PART + 1];
-    char lastName[MAX_NAME_PART + 1];
-    char fullName[MAX_FULL_NAME + 1];
-    int  age;
-    int  score;
-    char piece;
+    char fullName[MAX_NAME];
+    int age;
+    int score;
+    char piece;           // 'X' or 'O'
 } Player;
 
-/* Single placed move recorded for Undo/Redo history */
 typedef struct {
-    int  row;
-    int  col;
-    int  player; /* PLAYER_1 or PLAYER_2 */
-    char piece;  /* P1_PIECE or P2_PIECE */
+    int row;
+    int col;
+    char piece;           // 'X' or 'O'
+    int player;           // 1 or 2
 } Move;
 
-/*Stacks for Undo and Redo (We initialize UndoTop and RedoTop == -1 which means empty) */
 typedef struct {
-    Move undoStack[MAX_MOVES];
-    int  undoTop;
-    Move redoStack[MAX_MOVES];
-    int  redoTop;
-} MoveHistory;
+    int gameId;
+    int mode;             // 1 = PvP, 2 = PvC
+    int currentTurn;      // 1 or 2
+    int moveCount;        // 0 to 42
+    int isLoadedGame;     // 0 = new, 1 = loaded
+    char timestamp[32];   // "YYYY-MM-DD HH:MM:SS"
+    char board[ROWS][COLS];
+    Player player1;
+    Player player2;
 
-/*State of a match */
-typedef struct {
-    int         gameId;
-    int         mode;                         /* MODE_PVP or MODE_PVC */
-    int         currentTurn;                  /* PLAYER_1 or PLAYER_2 */
-    int         moveCount;                    /* 0..42 */
-    int         isLoadedGame;                 /* 1 if resumed from file, 0 if new */
-    char        timestamp[MAX_TIMESTAMP + 1]; /* Start or latest save time */
-    char        board[ROWS][COLS];
-    Player      player1;
-    Player      player2;
-    MoveHistory history;
+    Move undoStack[MAX_MOVES];
+    int undoTop;          // -1 when empty
+    Move redoStack[MAX_MOVES];
+    int redoTop;          // -1 when empty
 } GameState;
 
-/*Player statistics stored in players.txt */
 typedef struct {
-    char fullName[MAX_FULL_NAME + 1];
-    int  age;
-    int  matchesPlayed;
-    int  wins;
-    int  losses;
-    int  draws;
-    int  highestScore;
+    char fullName[MAX_NAME];
+    int age;
+    int matchesPlayed;
+    int wins;
+    int losses;
+    int draws;
+    int highestScore;
 } PlayerProfile;
 
-/*Completed match record stored in match_history.txt */
 typedef struct {
-    int  gameId;
-    char timestamp[MAX_TIMESTAMP + 1]; /* "YYYY-MM-DD HH:MM:SS" */
-    char date[MAX_DATE + 1];           /* "DD/MM/YYYY" for date filtering */
-    int  mode;                         /* MODE_PVP or MODE_PVC */
-    char player1Name[MAX_FULL_NAME + 1];
-    int  player1Score;
-    char player2Name[MAX_FULL_NAME + 1];
-    int  player2Score;
-    int  outcome;                      /* DRAW, P1_WIN, P2_WIN */
+    int gameId;
+    char timestamp[32];   // "YYYY-MM-DD HH:MM:SS"
+    char date[16];        // "DD/MM/YYYY"
+    int mode;             // 1 = PvP, 2 = PvC
+    char player1Name[MAX_NAME];
+    int player1Score;
+    char player2Name[MAX_NAME];
+    int player2Score;
+    int outcome;          // 0 = Draw, 1 = P1 Win, 2 = P2 Win
 } MatchRecord;
 
-#endif /* TYPES_H */
+extern GameState gameHistory[MAX_MOVES + 1];
+extern int currentStep;
+extern int maxStep;
+
+#endif
