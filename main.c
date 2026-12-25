@@ -11,6 +11,11 @@
 #include "game.h"
 int main()
 {
+    char board[ROWS][COLS];
+    GameState gameState={0};
+    boardbegining(gameState.board);
+    HUDprint(&gameState);
+    playing(&gameState);
     srand(time(NULL));
     return 0;
 }
