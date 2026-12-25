@@ -5,20 +5,69 @@
 #include "storage.h"
 #include "types.h"
 
-void storage_build_save_filename(int game_id, char *out, int out_size) {
-    /* TODO: format SAVE_FILE_PREFIX + game_id + SAVE_FILE_EXT into out */
-    (void)game_id;
-    (void)out;
-    (void)out_size;
+void storage_build_save_filename(int game_id, char *out, int out_size) { //done 80%
+    int written;
+
+    /* 1. Guard against invalid output buffer */
+    if (out == NULL || out_size <= 0) {
+        return;
+    }
+
+    /* 2. Format "game_<id>.txt" safely into out */
+    written = snprintf(out, (size_t)out_size, "%s%d%s",
+                       SAVE_FILE_PREFIX, game_id, SAVE_FILE_EXT);
+
+    /* 3. Guarantee NUL-termination if formatting failed or truncated */
+    if (written < 0 || written >= out_size) {
+        out[out_size - 1] = '\0';
+    }
 }
 
-int storage_game_id_exists(int game_id) {
-    /* TODO: check existing game_<id>.txt and match_history.txt */
-    (void)game_id;
+int storage_game_id_exists(int game_id) { // done 70%
+    char filename[MAX_FILENAME + 1];
+    FILE *fp;
+
+    if (game_id < MIN_GAME_ID || game_id > MAX_GAME_ID) return 0;
+
+    /* 1. Active save check: game_<id>.txt */
+    storage_build_save_filename(game_id, filename, (int)sizeof(filename));
+    fp = fopen(filename, "r");
+    if (fp != NULL) {
+        fclose(fp);
+        return 1;
+    }
+
+    /* 2. Finished match check: match_history.txt (starts with "<gameId>|") */
+    fp = fopen(MATCH_HISTORY_FILE, "r");
+    if (fp != NULL) {
+        char line[MAX_LINE_LEN + 2];
+
+        while (fgets(line, (int)sizeof(line), fp) != NULL) {
+            int recorded_id = 0;
+            char sep = '\0';
+
+            /* Drain leftover characters if a line is longer than the buffer */
+            if (strchr(line, '\n') == NULL && !feof(fp)) {
+                int ch;
+                while ((ch = fgetc(fp)) != EOF && ch != '\n') {
+                }
+            }
+
+            if (sscanf(line, "%d%c", &recorded_id, &sep) == 2 &&
+                sep == '|' &&
+                recorded_id == game_id) {
+                fclose(fp);
+                return 1;
+            }
+        }
+
+        fclose(fp);
+    }
+
     return 0;
 }
 
-int storage_generate_unique_game_id(void) {
+int storage_generate_unique_game_id(void) { //done 90% 
     static int seeded = 0;
     const int range = MAX_GAME_ID - MIN_GAME_ID + 1;
     int attempts;
@@ -41,8 +90,21 @@ int storage_generate_unique_game_id(void) {
     return -1;
 }
 
-int storage_has_saved_games(void) {
-    /* TODO: return 1 if at least one active save file exists, else 0 */
+int storage_has_saved_games(void) { //done 50%
+    int game_id;
+    char filename[MAX_FILENAME + 1];
+
+    for (game_id = MIN_GAME_ID; game_id <= MAX_GAME_ID; game_id++) {
+        FILE *fp;
+
+        storage_build_save_filename(game_id, filename, (int)sizeof(filename));
+        fp = fopen(filename, "r");
+        if (fp != NULL) {
+            fclose(fp);
+            return 1;
+        }
+    }
+
     return 0;
 }
 
