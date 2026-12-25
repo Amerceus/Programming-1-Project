@@ -47,10 +47,10 @@ void boardbegining(char board[ROWS][COLS])
 
 void HUDprint(GameState *gameState)
 {
-    printf(COLOR_WHITE "CONNECT 4  |  GAME ID: %d  |  MODE: %s\n", gameState->gameId, (gameState->mode == 1) ? "PvP" : "PvC");
+    printf(COLOR_WHITE "CONNECT 4  |  GAME ID: %d  |  MODE: %s\n", gameState->gameId, (gameState->mode == MODE_PVP) ? "PvP" : "PvC");
     printf(COLOR_BLUE " player 1 (%c):%s (age: %d)          score: %d\n", gameState->player1.piece, gameState->player1.fullName, gameState->player1.age, gameState->player1.score);
     printf(COLOR_BLUE " player 2 (%c):%s (age: %d)          score: %d\n", gameState->player2.piece, gameState->player2.fullName, gameState->player2.age, gameState->player2.score);
-    printf(COLOR_YELLOW "current turn:%s [%c]\n", (gameState->currentTurn == 1) ? gameState->player1.fullName : gameState->player2.fullName, (gameState->currentTurn == 1) ? gameState->player1.piece : gameState->player2.piece);
+    printf(COLOR_YELLOW "current turn:%s [%c]\n", (gameState->currentTurn == PLAYER_1) ? gameState->player1.fullName : gameState->player2.fullName, (gameState->currentTurn == PLAYER_1) ? gameState->player1.piece : gameState->player2.piece);
     printf(COLOR_YELLOW "     === Game  Board ===" COLOR_RESET "\n");
     printf(COLOR_WHITE "  1   2   3   4   5   6   7\n" COLOR_RESET);
     for (int i = 0; i < ROWS; i++)

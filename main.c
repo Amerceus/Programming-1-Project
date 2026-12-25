@@ -13,6 +13,7 @@ int main()
 {
     char board[ROWS][COLS];
     GameState gameState={0};
+    gameState.mode=MODE_PVP;
     boardbegining(gameState.board);
     HUDprint(&gameState);
     playing(&gameState);
