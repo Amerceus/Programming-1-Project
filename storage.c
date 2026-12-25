@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <storage.h>
+#include "storage.h"
 #include "types.h"
 
 void storage_build_save_filename(int game_id, char *out, int out_size) {
@@ -19,8 +19,26 @@ int storage_game_id_exists(int game_id) {
 }
 
 int storage_generate_unique_game_id(void) {
-    /* TODO: generate in [MIN_GAME_ID, MAX_GAME_ID] with no collision */
-    return MIN_GAME_ID;
+    static int seeded = 0;
+    const int range = MAX_GAME_ID - MIN_GAME_ID + 1;
+    int attempts;
+
+    if (range <= 0) return -1;
+    
+    if (!seeded) {
+        srand((unsigned int)time(NULL));
+        seeded = 1;
+    }
+
+    for (attempts = 0; attempts < range; attempts++) {
+        int candidate = MIN_GAME_ID + (rand() % range);
+
+        if (storage_game_id_exists(candidate)==0) 
+            return candidate;
+        
+    }
+
+    return -1;
 }
 
 int storage_has_saved_games(void) {
