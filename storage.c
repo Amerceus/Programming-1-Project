@@ -3,6 +3,7 @@
 #include <string.h>
 #include <time.h>
 #include <storage.h>
+#include "types.h"
 
 void storage_build_save_filename(int game_id, char *out, int out_size) {
     /* TODO: format SAVE_FILE_PREFIX + game_id + SAVE_FILE_EXT into out */
