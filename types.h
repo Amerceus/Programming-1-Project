@@ -107,8 +107,4 @@ typedef struct {
     int outcome;          // 0 = Draw, 1 = P1 Win, 2 = P2 Win
 } MatchRecord;
 
-extern GameState gameHistory[MAX_MOVES + 1];
-extern int currentStep;
-extern int maxStep;
-
 #endif
