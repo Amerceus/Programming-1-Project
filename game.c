@@ -8,6 +8,7 @@
 #include "history.h"
 #include "scoring.h"
 #include "game.h"
+#include "storage.h"
 
 int putoplace(int row, int col, char piece, char board[ROWS][COLS])
 {
@@ -79,12 +80,13 @@ void playing(GameState *gameState)
 {
     MoveHistory h;
     initHistory(&h);
-
+    
     gameState->player1.piece = P1_PIECE;
     gameState->player2.piece = P2_PIECE;
     if (!gameState->isLoadedGame)
     {
         boardbegining(gameState->board);
+        gameState->gameId = storage_generate_unique_game_id();
         gameState->currentTurn = PLAYER_1;
         gameState->moveCount = 0;
         gameState->player1.score = 0;
@@ -176,7 +178,7 @@ void playing(GameState *gameState)
             }
             else
             {
-                storage_save_game(gameState);
+                //storage_save_game(gameState);
                 strcpy(message, "The game has been saved successfully.");
             }
         }
