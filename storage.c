@@ -519,18 +519,169 @@ int storage_append_match_record(const MatchRecord *record) {//90%
 }
 
 int storage_load_match_records(MatchRecord records[], int max_count, int *out_count) {
-    /* TODO: parse MATCH_HISTORY_FILE defensively */
-    (void)records;
-    (void)max_count;
-    if (out_count) {
+    FILE *fp;
+    char line[MAX_LINE_LEN + 2];
+    int count = 0;
+
+    if (out_count != NULL) {
         *out_count = 0;
     }
+
+    if (records == NULL || max_count <= 0) {
+        return -1;
+    }
+
+    fp = fopen(MATCH_HISTORY_FILE, "r");
+    if (fp == NULL) {
+        return 0; /* Missing file means 0 match records yet */
+    }
+
+    while (count < max_count && fgets(line, (int)sizeof(line), fp) != NULL) {
+        MatchRecord temp;
+        char *f1, *f2, *f3, *f4, *f5, *f6, *f7, *f8, *endptr;
+
+        /* Drain leftover characters if a line exceeded the buffer */
+        if (strchr(line, '\n') == NULL && !feof(fp)) {
+            int ch;
+            while ((ch = fgetc(fp)) != EOF && ch != '\n') {
+            }
+        }
+
+        line[strcspn(line, "\r\n")] = '\0';
+        if (line[0] == '\0') {
+            continue;
+        }
+
+        /* Expected format:
+         * gameId|timestamp|date|mode|player1Name|player1Score|player2Name|player2Score|outcome
+         */
+        f1 = strchr(line, '|');
+        if (f1 == NULL) continue;
+        *f1++ = '\0';
+
+        f2 = strchr(f1, '|');
+        if (f2 == NULL) continue;
+        *f2++ = '\0';
+
+        f3 = strchr(f2, '|');
+        if (f3 == NULL) continue;
+        *f3++ = '\0';
+
+        f4 = strchr(f3, '|');
+        if (f4 == NULL) continue;
+        *f4++ = '\0';
+
+        f5 = strchr(f4, '|');
+        if (f5 == NULL) continue;
+        *f5++ = '\0';
+
+        f6 = strchr(f5, '|');
+        if (f6 == NULL) continue;
+        *f6++ = '\0';
+
+        f7 = strchr(f6, '|');
+        if (f7 == NULL) continue;
+        *f7++ = '\0';
+
+        f8 = strchr(f7, '|');
+        if (f8 == NULL) continue;
+        *f8++ = '\0';
+
+        memset(&temp, 0, sizeof(temp));
+
+        temp.gameId = (int)strtol(line, &endptr, 10);
+        if (*line == '\0' || *endptr != '\0') continue;
+
+        snprintf(temp.timestamp, sizeof(temp.timestamp), "%s", f1);
+        snprintf(temp.date, sizeof(temp.date), "%s", f2);
+
+        temp.mode = (int)strtol(f3, &endptr, 10);
+        if (*f3 == '\0' || *endptr != '\0') continue;
+
+        snprintf(temp.player1Name, sizeof(temp.player1Name), "%s", f4);
+
+        temp.player1Score = (int)strtol(f5, &endptr, 10);
+        if (*f5 == '\0' || *endptr != '\0') continue;
+
+        snprintf(temp.player2Name, sizeof(temp.player2Name), "%s", f6);
+
+        temp.player2Score = (int)strtol(f7, &endptr, 10);
+        if (*f7 == '\0' || *endptr != '\0') continue;
+
+        temp.outcome = (int)strtol(f8, &endptr, 10);
+        if (*f8 == '\0' || *endptr != '\0') continue;
+
+        if (temp.gameId < MIN_GAME_ID || temp.gameId > MAX_GAME_ID ||
+            (temp.mode != MODE_PVP && temp.mode != MODE_PVC) ||
+            temp.player1Name[0] == '\0' || temp.player2Name[0] == '\0' ||
+            temp.player1Score < 0 || temp.player2Score < 0 ||
+            (temp.outcome != DRAW && temp.outcome != P1_WIN && temp.outcome != P2_WIN)) {
+            continue;
+        }
+
+        records[count++] = temp;
+    }
+
+    fclose(fp);
+
+    if (out_count != NULL) {
+        *out_count = count;
+    }
+
     return 0;
 }
 
 int storage_record_finished_match(const GameState *state, int outcome) {
-    /* TODO: build MatchRecord, update profiles & history, delete save slot */
-    (void)state;
-    (void)outcome;
+    MatchRecord record;
+    time_t now;
+    struct tm *tm_info;
+    char filename[MAX_FILENAME + 1];
+    FILE *fp;
+
+    if (state == NULL) {
+        return -1;
+    }
+
+    if (outcome != DRAW && outcome != P1_WIN && outcome != P2_WIN) {
+        return -1;
+    }
+
+    memset(&record, 0, sizeof(record));
+    record.gameId = state->gameId;
+    record.mode = state->mode;
+    snprintf(record.player1Name, sizeof(record.player1Name), "%s", state->player1.fullName);
+    record.player1Score = state->player1.score;
+    snprintf(record.player2Name, sizeof(record.player2Name), "%s", state->player2.fullName);
+    record.player2Score = state->player2.score;
+    record.outcome = outcome;
+
+    now = time(NULL);
+    tm_info = localtime(&now);
+    if (tm_info != NULL) {
+        strftime(record.timestamp, sizeof(record.timestamp), "%Y-%m-%d %H:%M:%S", tm_info);
+        strftime(record.date, sizeof(record.date), "%d/%m/%Y", tm_info);
+    } else {
+        snprintf(record.timestamp, sizeof(record.timestamp), "%s", state->timestamp);
+        snprintf(record.date, sizeof(record.date), "01/01/1970");
+    }
+
+    if (storage_update_profiles_after_match(state, outcome) != 0) {
+        return -1;
+    }
+
+    if (storage_append_match_record(&record) != 0) {
+        return -1;
+    }
+
+    /* Delete the save slot if one exists; don't fail if the match was never saved */
+    storage_build_save_filename(state->gameId, filename, (int)sizeof(filename));
+    fp = fopen(filename, "r");
+    if (fp != NULL) {
+        fclose(fp);
+        if (storage_delete_save(state->gameId) != 0) {
+            return -1;
+        }
+    }
+
     return 0;
 }
