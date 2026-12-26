@@ -13,14 +13,14 @@ static int pointsForChain(int length) {
     } else if (length == 6) {
         return 200;
     } else if (length >= 7) {
-        /* Adjust if your rubric gives 250 for 7 in a row */
-        return 200;
+        /* Change back to 200 if your rubric caps scores at 6 in a row */
+        return 250;
     }
     return 0;
 }
 
-int calculatePlayerScore(const char board[ROWS][COLS], char piece) {
-    if (board == NULL) {
+int calculatePlayerScore(char board[ROWS][COLS], char piece) {
+    if (board == NULL || piece == EMPTY) {
         return 0;
     }
 
@@ -60,10 +60,17 @@ int calculatePlayerScore(const char board[ROWS][COLS], char piece) {
     return totalScore;
 }
 
-void recalculateScores(const char board[ROWS][COLS], int *scoreP1, int *scoreP2) {
+void recalculateScores(char board[ROWS][COLS], int *scoreP1, int *scoreP2) {
     if (board == NULL) {
+        if (scoreP1 != NULL) {
+            *scoreP1 = 0;
+        }
+        if (scoreP2 != NULL) {
+            *scoreP2 = 0;
+        }
         return;
     }
+
     if (scoreP1 != NULL) {
         *scoreP1 = calculatePlayerScore(board, P1_PIECE);
     }

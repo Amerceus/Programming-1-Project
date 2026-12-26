@@ -23,7 +23,7 @@
 #define P2_PIECE 'O'
 #endif
 
-int calculatePlayerScore(const char board[ROWS][COLS], char piece);
-void recalculateScores(const char board[ROWS][COLS], int *scoreP1, int *scoreP2);
+int calculatePlayerScore(char board[ROWS][COLS], char piece);
+void recalculateScores(char board[ROWS][COLS], int *scoreP1, int *scoreP2);
 
 #endif
