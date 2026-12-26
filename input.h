@@ -1,6 +1,7 @@
 #ifndef INPUT_H
 #define INPUT_H
 
+
 #define NAME_LEN 20                   
 
 void console_startup(void);

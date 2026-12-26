@@ -9,16 +9,21 @@
 
 void console_startup(void) {
     system("");}
+
 void clear_screen(void) {
     printf("\033[2J\033[H");}
+
 void pause_screen(void) {
     char line[INPUT_LEN + 1];
     printf("\nPress Enter to continue...");
     read_line(line, INPUT_LEN);}
+
 void print_error(const char *msg) {
     printf(COLOR_RED "%s" COLOR_RESET "\n", msg);}
+
 void print_success(const char *msg) {
     printf(COLOR_GREEN "%s" COLOR_RESET "\n", msg);}
+
 int read_line(char str[], int n) {
     int ch, i = 0, tooLong = 0;
     while ((ch = getchar()) != '\n' && ch != EOF) {
@@ -35,6 +40,7 @@ int read_line(char str[], int n) {
     if (tooLong)
         return n + 1;
     return i;}
+
 int string_to_Int(const char str[]) {
     int i = 0, digits = 0, value = 0;
 
@@ -52,6 +58,7 @@ int string_to_Int(const char str[]) {
     if (digits == 0 || str[i] != '\0')    
         return -1;
     return value;}
+
 int read_int(const char *prompt, int min, int max) {
     char line[INPUT_LEN + 1];
     int length, value;
@@ -63,6 +70,7 @@ int read_int(const char *prompt, int min, int max) {
             return value;
         printf(COLOR_RED "Invalid input. Enter a whole number from %d to %d."
                COLOR_RESET "\n", min, max);}}
+
 char read_command(const char *prompt, const char *allowed) {
     char line[INPUT_LEN + 1];
     char c;
@@ -77,6 +85,7 @@ char read_command(const char *prompt, const char *allowed) {
                     return c;}}
         print_error("Invalid command. Please try again.");
     }}
+
 int is_valid_name(const char name[]) {
     int i;
     if (!isalpha((unsigned char)name[0]))   
@@ -85,6 +94,7 @@ int is_valid_name(const char name[]) {
         if (!isalpha((unsigned char)name[i]) && name[i] != '-')
             return 0;}
     return 1;}
+
 void read_name(const char *prompt, char name[]) {
     int length, i;
     while (1) {
@@ -98,6 +108,7 @@ void read_name(const char *prompt, char name[]) {
     name[0] = toupper((unsigned char)name[0]);
     for (i = 1; name[i] != '\0'; i++)
         name[i] = tolower((unsigned char)name[i]);}
+        
 void get_timestamp(char str[]) {
     time_t now = time(NULL);
     struct tm *t = localtime(&now);
