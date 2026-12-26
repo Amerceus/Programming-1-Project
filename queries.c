@@ -4,8 +4,7 @@
 #include <ctype.h>
 #include "queries.h"
 #include "types.h"
-#include "utils.h"
-#include "utils.h"
+#include "input.h"
 
 static int readLineSafe(char *buf, int size)
 {
