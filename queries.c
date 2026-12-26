@@ -66,7 +66,6 @@ void readPlayers(PlayerProfile players[], int *playerCount)
     FILE *fplayers=fopen(PLAYERS_FILE, "r");
     if(fplayers==NULL)
     {
-        printf("Error: Could not open players file.\n");
         *playerCount = 0;
         return;
     }
@@ -80,10 +79,7 @@ void readPlayers(PlayerProfile players[], int *playerCount)
 
         if(sscanf(playerLine, "%99[^|]|%d|%d|%d|%d|%d|%d", players[*playerCount].fullName, &players[*playerCount].age, &players[*playerCount].matchesPlayed, &players[*playerCount].wins, &players[*playerCount].losses, &players[*playerCount].draws, &players[*playerCount].highestScore) != 7)
         {
-            printf("Error: Invalid player data format.\n");
-            fclose(fplayers);
-            *playerCount = 0;
-            return;
+            continue;
         }
         (*playerCount)++;
     }
@@ -95,7 +91,6 @@ void readMatches(MatchRecord matches[], int *matchCount)
     FILE *fmatches=fopen(MATCH_HISTORY_FILE, "r");
     if(fmatches==NULL)
     {
-        printf("Error: Could not open match history file.\n");
         *matchCount = 0;
         return;
     }
@@ -109,10 +104,7 @@ void readMatches(MatchRecord matches[], int *matchCount)
 
         if(sscanf(matchLine, "%d|%31[^|]|%15[^|]|%d|%99[^|]|%d|%99[^|]|%d|%d", &matches[*matchCount].gameId, matches[*matchCount].timestamp, matches[*matchCount].date, &matches[*matchCount].mode, matches[*matchCount].player1Name, &matches[*matchCount].player1Score, matches[*matchCount].player2Name, &matches[*matchCount].player2Score, &matches[*matchCount].outcome) != 9)
         {
-            printf("Error: Invalid match data format.\n");
-            fclose(fmatches);
-            *matchCount = 0;
-            return;
+            continue;
         }
         (*matchCount)++;
     }
@@ -123,7 +115,10 @@ PlayerProfile *sortByHighestScore(int *playerCount)
 {
     PlayerProfile *players=malloc(sizeof(PlayerProfile) * MAX_PLAYERS);
     if(players == NULL)
+    {
+        *playerCount = 0;
         return NULL;
+    }
     readPlayers(players, playerCount);
 
     for(int i=0; i<*playerCount-1; i++)
@@ -153,6 +148,7 @@ void printLeaderboard(void)
     PlayerProfile *players=sortByHighestScore(&playerCount);
     if(playerCount <= 0)
     {
+        printf(COLOR_YELLOW "No players recorded yet.\n" COLOR_RESET);
         free(players);
         return;
     }
@@ -250,6 +246,12 @@ void searchByPlayerName(void)
         {
             playerMatches[playerMatchCount++] = matches[i];
         }
+    }
+
+    if(playerMatchCount == 0)
+    {
+        printf(COLOR_YELLOW "No matches recorded for this player yet.\n" COLOR_RESET);
+        return;
     }
 
     for (int i=0; i<playerMatchCount-1; i++)
@@ -357,7 +359,8 @@ void filterMatchesByDate(void)
         if(!readLineSafe(targetDate, sizeof(targetDate)))
             return;
 
-        if(sscanf(targetDate, "%d/%d/%d", &day, &month, &year) == 3 && year >= 2000 && year <= 2030 &&month >= 1 && month <= 12)
+        int parsed = 0;
+        if(sscanf(targetDate, "%d/%d/%d%n", &day, &month, &year, &parsed) == 3 && targetDate[parsed] == '\0' && year >= 1970 && year <= 2100 && month >= 1 && month <= 12)
         {
             lastDayOfMonth = daysInMonth[month - 1];
             if(month == 2 && ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)))

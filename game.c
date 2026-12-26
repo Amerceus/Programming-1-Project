@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "queries.h"
+#include "input.h"
 #include "types.h"
 #include "history.h"
 #include "scoring.h"
@@ -76,6 +76,134 @@ void HUDprint(GameState *gameState)
     printf(COLOR_RED "+---+---+---+---+---+---+---+\n" COLOR_RESET);
     printf(COLOR_GREEN "[1-7] drop | [U] undo | [R] redo | [N] new game | [S] save | [Q] quit" COLOR_RESET "\n");
 }
+
+static void readNamePart(const char *label, char *out, int size)
+{
+    while (1)
+    {
+        printf(COLOR_YELLOW "Enter %s: " COLOR_RESET, label);
+        if (!fgets(out, size, stdin))
+            continue;
+
+        if (strchr(out, '\n') == NULL)
+        {
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF)
+                ;
+        }
+        else
+        {
+            out[strcspn(out, "\n")] = '\0';
+        }
+
+        int len = (int)strlen(out);
+        int valid = (len > 0);
+        for (int i = 0; i < len; i++)
+        {
+            if (!isalpha((unsigned char)out[i]))
+            {
+                valid = 0;
+                break;
+            }
+        }
+
+        if (valid)
+            return;
+
+        printf(COLOR_RED "Invalid name. Use letters only (no spaces or numbers).\n" COLOR_RESET);
+    }
+}
+
+static int readAge(void)
+{
+    char buf[20];
+    while (1)
+    {
+        printf(COLOR_YELLOW "Enter Age (%d-%d): " COLOR_RESET, MIN_AGE, MAX_AGE);
+        if (!fgets(buf, sizeof(buf), stdin))
+            continue;
+
+        if (strchr(buf, '\n') == NULL)
+        {
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF)
+                ;
+        }
+        else
+        {
+            buf[strcspn(buf, "\n")] = '\0';
+        }
+
+        int len = (int)strlen(buf);
+        int valid = (len > 0);
+        for (int i = 0; i < len; i++)
+        {
+            if (!isdigit((unsigned char)buf[i]))
+            {
+                valid = 0;
+                break;
+            }
+        }
+
+        if (valid)
+        {
+            int age = atoi(buf);
+            if (age >= MIN_AGE && age <= MAX_AGE)
+                return age;
+        }
+
+        printf(COLOR_RED "Invalid age. Enter a number between %d and %d.\n" COLOR_RESET, MIN_AGE, MAX_AGE);
+    }
+}
+
+static void registerSinglePlayer(Player *p, int playerNum)
+{
+    char first[MAX_NAME_PART + 1];
+    char middle[MAX_NAME_PART + 1];
+    char last[MAX_NAME_PART + 1];
+
+    printf(COLOR_BLUE "\n--- Player %d Registration ---\n" COLOR_RESET, playerNum);
+    readNamePart("First Name", first, sizeof(first));
+    readNamePart("Middle Name", middle, sizeof(middle));
+    readNamePart("Last Name", last, sizeof(last));
+
+    strcpy(p->fullName, first);
+    strcat(p->fullName, " ");
+    strcat(p->fullName, middle);
+    strcat(p->fullName, " ");
+    strcat(p->fullName, last);
+    p->age = readAge();
+    p->score = 0;
+}
+
+void setup_new_game(GameState *gameState, int mode)
+{
+    gameState->mode = mode;
+    gameState->isLoadedGame = 0;
+
+    registerSinglePlayer(&gameState->player1, 1);
+    gameState->player1.piece = P1_PIECE;
+
+    if (gameState->mode == MODE_PVP)
+    {
+        do
+        {
+            registerSinglePlayer(&gameState->player2, 2);
+            if (strcmp(gameState->player1.fullName, gameState->player2.fullName) == 0)
+            {
+                printf(COLOR_RED "Player 2 must have a different name from Player 1.\n" COLOR_RESET);
+            }
+        } while (strcmp(gameState->player1.fullName, gameState->player2.fullName) == 0);
+    }
+    else
+    {
+        strcpy(gameState->player2.fullName, "Computer");
+        gameState->player2.age = 0;
+        gameState->player2.score = 0;
+    }
+    gameState->player2.piece = P2_PIECE;
+}
+
 void playing(GameState *gameState)
 {
     MoveHistory h;
@@ -87,6 +215,12 @@ void playing(GameState *gameState)
     {
         boardbegining(gameState->board);
         gameState->gameId = storage_generate_unique_game_id();
+        if (gameState->gameId == -1)
+        {
+            printf(COLOR_RED "Error: Could not generate a unique Game ID.\n" COLOR_RESET);
+            return;
+        }
+        get_timestamp(gameState->timestamp);
         gameState->currentTurn = PLAYER_1;
         gameState->moveCount = 0;
         gameState->player1.score = 0;
@@ -100,13 +234,21 @@ void playing(GameState *gameState)
     {
         system("cls");
         HUDprint(gameState);
-        if (isPvC && gameState->currentTurn == PLAYER_2){
-            int col = rand() % COLS;
+        if (isPvC && gameState->currentTurn == PLAYER_2)
+        {
+            int col, row;
             char piece = gameState->player2.piece;
-            int row = moving(col, piece, gameState->board);
-            recordMove(&h, row, col, piece, gameState->currentTurn);
+            do
+            {
+                col = rand() % COLS;
+                row = moving(col, piece, gameState->board);
+            } while (row == -1);
+
+            recordMove(&h, row, col, piece, PLAYER_2);
             gameState->moveCount++;
             gameState->currentTurn = PLAYER_1;
+            recalculateScores(gameState->board, &gameState->player1.score, &gameState->player2.score);
+            continue;
         }
         if (message[0] != '\0')
         {
@@ -178,8 +320,11 @@ void playing(GameState *gameState)
             }
             else
             {
-                //storage_save_game(gameState);
-                strcpy(message, "The game has been saved successfully.");
+                get_timestamp(gameState->timestamp);
+                if (storage_save_game(gameState) == 0)
+                    strcpy(message, "The game has been saved successfully.");
+                else
+                    strcpy(message, "Error: Could not save the game.");
             }
         }
         else if (cmd == 'Q')
@@ -194,19 +339,35 @@ void playing(GameState *gameState)
     }
     if (gameState->moveCount >= MAX_MOVES)
     {
-        printf(COLOR_YELLOW "Game over\n Maximum moves reached.\n" COLOR_RESET);
+        system("cls");
         HUDprint(gameState);
+        printf(COLOR_YELLOW "\nGame over! Maximum moves reached.\n" COLOR_RESET);
+        int outcome = DRAW;
         if (gameState->player1.score > gameState->player2.score)
         {
-            printf(COLOR_GREEN "Player 1 (%s) wins!\n" COLOR_RESET, gameState->player1.fullName);
+            outcome = P1_WIN;
+            printf(COLOR_GREEN "GAME OVER! Player 1 (%s) Wins!\n" COLOR_RESET, gameState->player1.fullName);
         }
         else if (gameState->player2.score > gameState->player1.score)
         {
-            printf(COLOR_GREEN "Player 2 (%s) wins!\n" COLOR_RESET, gameState->player2.fullName);
+            outcome = P2_WIN;
+            printf(COLOR_GREEN "GAME OVER! Player 2 (%s) Wins!\n" COLOR_RESET, gameState->player2.fullName);
         }
         else
         {
-            printf(COLOR_YELLOW "It's a draw!\n" COLOR_RESET);
+            printf(COLOR_YELLOW "GAME OVER! It's a Draw!\n" COLOR_RESET);
         }
+        printf(COLOR_BLUE "Final Scores -> %s: %d | %s: %d\n" COLOR_RESET,
+               gameState->player1.fullName, gameState->player1.score,
+               gameState->player2.fullName, gameState->player2.score);
+        if (storage_record_finished_match(gameState, outcome) != 0)
+        {
+            printf(COLOR_RED "Warning: Could not record match statistics.\n" COLOR_RESET);
+        }
+
+        printf(COLOR_YELLOW "\nPress Enter to return to the main menu..." COLOR_RESET);
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF)
+            ;
     }
 }

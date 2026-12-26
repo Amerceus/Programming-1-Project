@@ -9,6 +9,5 @@ void highestScoreLookup(void);
 void filterMatchesByDate(void);
 void recentMatches(void);
 void leaderboardMenu(void);
-void leaderboard_menu(void);
 
 #endif

@@ -40,7 +40,7 @@ void print_how_to_play(void) {
     printf("  N Restart   S Save    Q Quit\n");
     pause_screen();}
 
-void start_new_game(int mode) {   /* !!!!!!!!!!!!!!!!!! */
+void start_new_game(int mode) {
     GameState game = {0};
     clear_screen();
     setup_new_game(&game, mode);
@@ -49,10 +49,18 @@ void start_new_game(int mode) {   /* !!!!!!!!!!!!!!!!!! */
 void load_old_game(void){
     GameState game = {0};
     clear_screen();
-    if (loadGame(&game) == 1)   
+    if (!storage_has_saved_games()) {
+        print_error("No saved games found!");
+        pause_screen();
+        return;
+    }
+    int gameId = read_int("Enter Game ID to load (1000-9999): ", MIN_GAME_ID, MAX_GAME_ID);
+    if (storage_load_game(gameId, &game) == 0) {
         playing(&game);
-    else
-        pause_screen();}
+    } else {
+        print_error("Could not load that Game ID (not found or already finished).");
+        pause_screen();
+    }}
 
 int main() {
     int choice = 0;
@@ -70,6 +78,9 @@ int main() {
             case 3: load_old_game();          break;
             case 4: leaderboardMenu();     break;
             case 5: print_how_to_play();   break;
-            case 6: print_success("Thanks for playing. Goodbye!"); break;
+            case 6:
+                system("cls");
+                print_success("Thanks for playing. Goodbye!");
+                break;
         }}
     return 0;}
