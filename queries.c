@@ -4,6 +4,8 @@
 #include <ctype.h>
 #include "queries.h"
 #include "types.h"
+#include "utils.h"
+#include "utils.h"
 
 static int readLineSafe(char *buf, int size)
 {
@@ -484,5 +486,58 @@ void recentMatches(void)
         else
             outcomeStr = "P2 Win";
         printf(COLOR_WHITE "%-4d " COLOR_RED "|" COLOR_WHITE " %-20s " COLOR_RED "|" COLOR_WHITE " %-6s" COLOR_RED "|" COLOR_BLUE " %-*s " COLOR_RED "|" COLOR_WHITE " %-5d " COLOR_RED "|" COLOR_BLUE " %-*s " COLOR_RED "|" COLOR_WHITE " %-5d " COLOR_RED "|" COLOR_WHITE " %-7s" COLOR_RESET "\n", matches[i].gameId, matches[i].timestamp, modeStr, maxLength, player1Format, matches[i].player1Score, maxLength, player2Format, matches[i].player2Score, outcomeStr);
+    }
+}
+
+void leaderboardMenu(void)
+{
+    int choice = 0;
+
+    while (choice != 6)
+    {
+        clear_screen();
+        printf(COLOR_YELLOW "==================================================\n");
+        printf("      LEADERBOARD & MATCH HISTORY QUERIES\n");
+        printf("==================================================" COLOR_RESET "\n\n");
+        printf(" [1] Top Players Leaderboard\n");
+        printf(" [2] Search by Player Name (Profile & History)\n");
+        printf(" [3] Highest Score Record Lookup\n");
+        printf(" [4] Recent 5 Matches\n");
+        printf(" [5] Filter Matches by Date (DD/MM/YYYY)\n");
+        printf(" [6] Back to Main Menu\n\n");
+
+        choice = read_int("Please select an option [1-6]: ", 1, 6);
+        clear_screen();
+
+        switch (choice)
+        {
+            case 1:
+                printLeaderboard();
+                pause_screen();
+                break;
+            case 2:
+                searchByPlayerName();
+                pause_screen();
+                break;
+            case 3:
+                highestScoreLookup();
+                pause_screen();
+                break;
+            case 4:
+                recentMatches();
+                if (read_command("\nFilter matches by a specific date? (Y/N): ", "YN") == 'Y')
+                {
+                    printf("\n");
+                    filterMatchesByDate();
+                }
+                pause_screen();
+                break;
+            case 5:
+                filterMatchesByDate();
+                pause_screen();
+                break;
+            case 6:
+                break;
+        }
     }
 }
