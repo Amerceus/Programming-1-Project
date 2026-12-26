@@ -1,5 +1,8 @@
 #ifndef SCORING_H
 #define SCORING_H
+
+#include "types.h"
+
 #ifndef ROWS
 #define ROWS 6
 #endif
