@@ -99,11 +99,11 @@ void read_name(const char *prompt, char name[]) {
     int length, i;
     while (1) {
         printf("%s", prompt);
-        length = read_line(name, NAME_LEN);
-        if (length <= NAME_LEN && is_valid_name(name))
+        length = read_line(name, MAX_NAME_PART);
+        if (length <= MAX_NAME_PART && is_valid_name(name))
             break;
         printf(COLOR_RED "Invalid name. Use 1 to %d English letters, no spaces."
-               COLOR_RESET "\n", NAME_LEN);
+               COLOR_RESET "\n", MAX_NAME_PART);
     }
     name[0] = toupper((unsigned char)name[0]);
     for (i = 1; name[i] != '\0'; i++)
@@ -124,7 +124,7 @@ void toLowerStr(const char *inputString, char *outputString)
     int i;
     for (i=0; inputString[i] != '\0'; i++)
         {
-            outputString[i] = (char)tolower(inputString[i]);
+            outputString[i] = (char)tolower((unsigned char)inputString[i]);
         }
     outputString[i]='\0';
 }
