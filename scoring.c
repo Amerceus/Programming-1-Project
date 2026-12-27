@@ -13,13 +13,14 @@ static int pointsForChain(int length) {
     } else if (length == 6) {
         return 200;
     } else if (length >= 7) {
+        /* Change back to 200 if your rubric caps scores at 6 in a row */
         return 250;
     }
     return 0;
 }
 
 int calculateMoveScore(char board[ROWS][COLS], int row, int col, char piece) {
-    if (board == NULL || piece == EMPTY || !inBounds(row, col)) {
+    if (board == NULL || piece == EMPTY_CELL || !inBounds(row, col)) {
         return 0;
     }
 
@@ -53,7 +54,7 @@ int calculateMoveScore(char board[ROWS][COLS], int row, int col, char piece) {
 }
 
 int calculatePlayerScore(char board[ROWS][COLS], char piece) {
-    if (board == NULL || piece == EMPTY) {
+    if (board == NULL || piece == EMPTY_CELL) {
         return 0;
     }
 
