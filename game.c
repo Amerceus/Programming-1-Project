@@ -3,7 +3,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "input.h"
-#include "types.h"
+#include "definitions.h"
 #include "history.h"
 #include "scoring.h"
 #include "game.h"

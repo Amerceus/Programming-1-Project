@@ -1,7 +1,7 @@
 #ifndef STORAGE_H
 #define STORAGE_H
 
-#include "types.h"
+#include "definitions.h"
 
 void storage_build_save_filename(int game_id, char *out, int out_size);
 int  storage_game_id_exists(int game_id);           // 1 if exists, 0 otherwise

@@ -3,7 +3,7 @@
 #include <string.h>
 #include <time.h>
 #include "storage.h"
-#include "types.h"
+#include "definitions.h"
 #include "input.h"
 
 /* Finished match check: match_history.txt (starts with "<gameId>|") */

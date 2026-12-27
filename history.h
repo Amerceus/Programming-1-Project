@@ -1,7 +1,7 @@
 #ifndef HISTORY_H
 #define HISTORY_H
 
-#include "types.h"
+#include "definitions.h"
 
 void initHistory(GameState *state);
 void recordMove(GameState *state, int row, int col, char piece, int player, int pointsEarned);

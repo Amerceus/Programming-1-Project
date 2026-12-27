@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "queries.h"
-#include "types.h"
+#include "definitions.h"
 #include "input.h"
 #include "storage.h"
 

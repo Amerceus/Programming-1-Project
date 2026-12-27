@@ -5,7 +5,7 @@
 #include "game.h"
 #include "storage.h"
 #include "queries.h"
-#include "types.h" 
+#include "definitions.h" 
 
 void print_banner(void) {
     printf(COLOR_YELLOW);
@@ -65,7 +65,7 @@ void load_old_game(void){
 int main() {
     int choice = 0;
     console_startup();
-    srand(time(NULL));   
+    srand((unsigned int)time(NULL));   
     while (choice != 6) {
         clear_screen();
         print_banner();

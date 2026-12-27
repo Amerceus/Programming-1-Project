@@ -3,7 +3,7 @@
 #include <ctype.h>
 #include <time.h>
 #include "input.h"
-#include "types.h"
+#include "definitions.h"
 
 #define INPUT_LEN 50   
 
@@ -28,7 +28,7 @@ int read_line(char str[], int n) {
     int ch, i = 0, tooLong = 0;
     while ((ch = getchar()) != '\n' && ch != EOF) {
         if (i < n) {
-            str[i] = ch;
+            str[i] = (char)ch;
             i++;
         } else {
             tooLong = 1;} }
@@ -79,7 +79,7 @@ char read_command(const char *prompt, const char *allowed) {
         printf("%s", prompt);
         length = read_line(line, INPUT_LEN);
         if (length == 1) {
-            c = toupper((unsigned char)line[0]);
+            c = (char)toupper((unsigned char)line[0]);
             for (i = 0; allowed[i] != '\0'; i++) {
                 if (allowed[i] == c)
                     return c;}}
@@ -105,9 +105,9 @@ void read_name(const char *prompt, char name[]) {
         printf(COLOR_RED "Invalid name. Use 1 to %d English letters, no spaces."
                COLOR_RESET "\n", MAX_NAME_PART);
     }
-    name[0] = toupper((unsigned char)name[0]);
+    name[0] = (char)toupper((unsigned char)name[0]);
     for (i = 1; name[i] != '\0'; i++)
-        name[i] = tolower((unsigned char)name[i]);}
+        name[i] = (char)tolower((unsigned char)name[i]);}
         
 void get_timestamp(char str[]) {
     time_t now = time(NULL);
