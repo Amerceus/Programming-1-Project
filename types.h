@@ -53,6 +53,7 @@
 #define COLOR_WHITE      "\x1b[1;37m"
 #define COLOR_YELLOW     "\x1b[1;33m"
 #define COLOR_GREEN      "\x1b[1;32m"
+#define COLOR_CYAN       "\x1b[1;36m"
 
 typedef struct {
     char fullName[MAX_NAME];
