@@ -119,7 +119,7 @@ void get_date(char str[]) {
     struct tm *t = localtime(&now);
     strftime(str, MAX_DATE + 1, "%d/%m/%Y", t);}
 
-void toLowerStr(char *inputString, char *outputString)
+void toLowerStr(const char *inputString, char *outputString)
 {
     int i;
     for (i=0; inputString[i] != '\0'; i++)
