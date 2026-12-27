@@ -79,9 +79,9 @@ void HUDprint(GameState *gameState)
 
 static void registerSinglePlayer(Player *p, int playerNum)
 {
-    char first[NAME_LEN + 1];
-    char middle[NAME_LEN + 1];
-    char last[NAME_LEN + 1];
+    char first[MAX_NAME_PART + 1];
+    char middle[MAX_NAME_PART + 1];
+    char last[MAX_NAME_PART + 1];
 
     printf(COLOR_BLUE "\n--- Player %d Registration ---\n" COLOR_RESET, playerNum);
     read_name(COLOR_YELLOW "Enter First Name: " COLOR_RESET, first);
