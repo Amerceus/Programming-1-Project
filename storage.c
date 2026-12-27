@@ -31,10 +31,15 @@ static int isMatchFinished(int game_id) {
 static int updateSingleProfile(PlayerProfile profiles[], int *count,
                                const Player *player, int playerResult) {
     int idx = -1;
+    char targetLower[MAX_NAME];
+    char existingLower[MAX_NAME];
 
-    /* Locate existing profiles by fullName */
+    toLowerStr(player->fullName, targetLower);
+
+    /* Locate existing profiles by fullName (case-insensitive) */
     for (int i = 0; i < *count; i++) {
-        if (strcmp(profiles[i].fullName, player->fullName) == 0) {
+        toLowerStr(profiles[i].fullName, existingLower);
+        if (strcmp(existingLower, targetLower) == 0) {
             idx = i;
             break;
         }
@@ -197,8 +202,6 @@ int storage_load_game(int game_id, GameState *out_state) { //
     *out_state = empty;
     out_state->player1.piece = P1_PIECE;
     out_state->player2.piece = P2_PIECE;
-    out_state->undoTop = -1;
-    out_state->redoTop = -1;
 
     while (fgets(line, sizeof(line), fp) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
@@ -263,8 +266,6 @@ int storage_load_game(int game_id, GameState *out_state) { //
     out_state->gameId = game_id;
     out_state->moveCount = countedMoves;
     out_state->isLoadedGame = 1;
-    out_state->undoTop = -1;
-    out_state->redoTop = -1;
 
     return 0;
 }

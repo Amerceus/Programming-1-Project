@@ -80,11 +80,6 @@ typedef struct {
     char board[ROWS][COLS];
     Player player1;
     Player player2;
-
-    Move undoStack[MAX_MOVES];
-    int undoTop;          // -1 when empty
-    Move redoStack[MAX_MOVES];
-    int redoTop;          // -1 when empty
 } GameState;
 
 typedef struct {

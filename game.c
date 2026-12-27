@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <windows.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -78,102 +77,23 @@ void HUDprint(GameState *gameState)
     printf(COLOR_GREEN "[1-7] drop | [U] undo | [R] redo | [N] new game | [S] save | [Q] quit" COLOR_RESET "\n");
 }
 
-static void readNamePart(const char *label, char *out, int size)
-{
-    while (1)
-    {
-        printf(COLOR_YELLOW "Enter %s: " COLOR_RESET, label);
-        if (!fgets(out, size, stdin))
-            continue;
-
-        if (strchr(out, '\n') == NULL)
-        {
-            int ch;
-            while ((ch = getchar()) != '\n' && ch != EOF)
-                ;
-        }
-        else
-        {
-            out[strcspn(out, "\n")] = '\0';
-        }
-
-        int len = (int)strlen(out);
-        int valid = (len > 0);
-        for (int i = 0; i < len; i++)
-        {
-            if (!isalpha((unsigned char)out[i]))
-            {
-                valid = 0;
-                break;
-            }
-        }
-
-        if (valid)
-            return;
-
-        printf(COLOR_RED "Invalid name. Use letters only (no spaces or numbers).\n" COLOR_RESET);
-    }
-}
-
-static int readAge(void)
-{
-    char buf[20];
-    while (1)
-    {
-        printf(COLOR_YELLOW "Enter Age (%d-%d): " COLOR_RESET, MIN_AGE, MAX_AGE);
-        if (!fgets(buf, sizeof(buf), stdin))
-            continue;
-
-        if (strchr(buf, '\n') == NULL)
-        {
-            int ch;
-            while ((ch = getchar()) != '\n' && ch != EOF)
-                ;
-        }
-        else
-        {
-            buf[strcspn(buf, "\n")] = '\0';
-        }
-
-        int len = (int)strlen(buf);
-        int valid = (len > 0);
-        for (int i = 0; i < len; i++)
-        {
-            if (!isdigit((unsigned char)buf[i]))
-            {
-                valid = 0;
-                break;
-            }
-        }
-
-        if (valid)
-        {
-            int age = atoi(buf);
-            if (age >= MIN_AGE && age <= MAX_AGE)
-                return age;
-        }
-
-        printf(COLOR_RED "Invalid age. Enter a number between %d and %d.\n" COLOR_RESET, MIN_AGE, MAX_AGE);
-    }
-}
-
 static void registerSinglePlayer(Player *p, int playerNum)
 {
-    char first[MAX_NAME_PART + 1];
-    char middle[MAX_NAME_PART + 1];
-    char last[MAX_NAME_PART + 1];
+    char first[NAME_LEN + 1];
+    char middle[NAME_LEN + 1];
+    char last[NAME_LEN + 1];
 
     printf(COLOR_BLUE "\n--- Player %d Registration ---\n" COLOR_RESET, playerNum);
-    readNamePart("First Name", first, sizeof(first));
-    readNamePart("Middle Name", middle, sizeof(middle));
-    readNamePart("Last Name", last, sizeof(last));
+    read_name(COLOR_YELLOW "Enter First Name: " COLOR_RESET, first);
+    read_name(COLOR_YELLOW "Enter Middle Name: " COLOR_RESET, middle);
+    read_name(COLOR_YELLOW "Enter Last Name: " COLOR_RESET, last);
 
     strcpy(p->fullName, first);
     strcat(p->fullName, " ");
     strcat(p->fullName, middle);
     strcat(p->fullName, " ");
     strcat(p->fullName, last);
-    p->age = readAge();
+    p->age = read_int(COLOR_YELLOW "Enter Age (5-120): " COLOR_RESET, MIN_AGE, MAX_AGE);
     p->score = 0;
 }
 
@@ -260,25 +180,14 @@ void playing(GameState *gameState)
 
         char input[10];
         printf(COLOR_YELLOW "Enter a move (1-7) or command (U/R/N/S/Q): " COLOR_RESET);
-        if (!fgets(input, sizeof(input), stdin))
+        int inputLen = read_line(input, 9);
+        if (inputLen != 1)
         {
-            strcpy(message, "Error in input. Please try again.");
-            continue;
-        }
-
-        if (input[1] != '\n' && input[1] != '\0')
-        {
-            if (strchr(input, '\n') == NULL)
-            {
-                int ch;
-                while ((ch = getchar()) != '\n' && ch != EOF)
-                    ;
-            }
             strcpy(message, "Invalid input. Enter a single character.");
             continue;
         }
 
-        char cmd = (char)toupper(input[0]);
+        char cmd = (char)toupper((unsigned char)input[0]);
 
         if (cmd >= '1' && cmd <= '7')
         {
@@ -375,9 +284,6 @@ void playing(GameState *gameState)
             printf(COLOR_RED "Warning: Could not record match statistics.\n" COLOR_RESET);
         }
 
-        printf(COLOR_YELLOW "\nPress Enter to return to the main menu..." COLOR_RESET);
-        int ch;
-        while ((ch = getchar()) != '\n' && ch != EOF)
-            ;
+        pause_screen();
     }
 }

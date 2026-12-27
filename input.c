@@ -126,5 +126,5 @@ void toLowerStr(const char *inputString, char *outputString)
         {
             outputString[i] = (char)tolower(inputString[i]);
         }
-        outputString[i]='\0';
+    outputString[i]='\0';
 }
