@@ -118,3 +118,13 @@ void get_date(char str[]) {
     time_t now = time(NULL);
     struct tm *t = localtime(&now);
     strftime(str, MAX_DATE + 1, "%d/%m/%Y", t);}
+
+void toLowerStr(char *inputString, char *outputString)
+{
+    int i;
+    for (i=0; inputString[i] != '\0'; i++)
+        {
+            outputString[i] = (char)tolower(inputString[i]);
+        }
+        outputString[i]='\0';
+}

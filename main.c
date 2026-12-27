@@ -16,12 +16,12 @@ void print_banner(void) {
 
 void print_main_menu(void) {
     printf("\n                --- MAIN MENU ---\n\n");
-    printf(" [1] New Game: Player 1 vs. Player 2 (PvP)\n");
-    printf(" [2] New Game: Player 1 vs. Computer (PvC)\n");
-    printf(" [3] Load Saved Game (Enter Game ID)\n");
-    printf(" [4] Leaderboard & Match History Queries\n");
-    printf(" [5] How to Play & Scoring Rules\n");
-    printf(" [6] Exit Game\n\n");}
+    printf(COLOR_BLUE " [1] " COLOR_RESET "New Game: Player 1 vs. Player 2 (PvP)\n");
+    printf(COLOR_BLUE " [2] " COLOR_RESET "New Game: Player 1 vs. Computer (PvC)\n");
+    printf(COLOR_BLUE " [3] " COLOR_RESET "Load Saved Game (Enter Game ID)\n");
+    printf(COLOR_BLUE " [4] " COLOR_RESET "Leaderboard & Match History Queries\n");
+    printf(COLOR_BLUE " [5] " COLOR_RESET "How to Play & Scoring Rules\n");
+    printf(COLOR_BLUE " [6] " COLOR_RESET "Exit Game\n\n");}
 
 void print_how_to_play(void) {
     clear_screen();
@@ -70,7 +70,7 @@ int main() {
         clear_screen();
         print_banner();
         print_main_menu();
-        choice = read_int("Please select an option [1-6]: ", 1, 6);
+        choice = read_int(COLOR_YELLOW "Please select an option [1-6]: ", 1, 6);
 
         switch (choice) {
             case 1: start_new_game(MODE_PVP); break;
