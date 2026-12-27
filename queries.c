@@ -112,7 +112,8 @@ void searchByPlayerName(void)
     char searchName[MAX_FULL_NAME + 1];
     printf(COLOR_YELLOW " Enter the full name of the player to search: " COLOR_RESET);
 
-    if(!read_line(searchName, MAX_FULL_NAME))
+    int nameLen = read_line(searchName, MAX_FULL_NAME);
+    if(nameLen == 0 || nameLen > MAX_FULL_NAME)
     {
         printf(COLOR_RED "Player not found." COLOR_RESET "\n");
         return;
@@ -287,10 +288,10 @@ void filterMatchesByDate(void)
     do{
         day = 0; month = 0; year = 0; lastDayOfMonth = 0;
         printf(COLOR_YELLOW "Enter the date (DD/MM/YYYY): " COLOR_RESET);
-        read_line(targetDate, MAX_DATE);
+        int dateLen = read_line(targetDate, MAX_DATE);
 
         int parsed = 0;
-        if(sscanf(targetDate, "%d/%d/%d%n", &day, &month, &year, &parsed) == 3 && targetDate[parsed] == '\0' && year >= 1970 && year <= 2100 && month >= 1 && month <= 12)
+        if(dateLen <= MAX_DATE && sscanf(targetDate, "%d/%d/%d%n", &day, &month, &year, &parsed) == 3 && targetDate[parsed] == '\0' && year >= 1970 && year <= 2100 && month >= 1 && month <= 12)
         {
             lastDayOfMonth = daysInMonth[month - 1];
             if(month == 2 && ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)))

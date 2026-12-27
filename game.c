@@ -138,6 +138,7 @@ void playing(GameState *gameState)
         if (gameState->gameId == -1)
         {
             printf(COLOR_RED "Error: Could not generate a unique Game ID.\n" COLOR_RESET);
+            pause_screen();
             return;
         }
         get_timestamp(gameState->timestamp);
@@ -152,7 +153,7 @@ void playing(GameState *gameState)
 
     while (gameState->moveCount < MAX_MOVES)
     {
-        system("cls");
+        clear_screen();
         HUDprint(gameState);
         if (isPvC && gameState->currentTurn == PLAYER_2)
         {
@@ -257,7 +258,7 @@ void playing(GameState *gameState)
     }
     if (gameState->moveCount >= MAX_MOVES)
     {
-        system("cls");
+        clear_screen();
         HUDprint(gameState);
         printf(COLOR_YELLOW "\nGame over! Maximum moves reached.\n" COLOR_RESET);
         int outcome = DRAW;
