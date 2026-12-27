@@ -127,8 +127,7 @@ void setup_new_game(GameState *gameState, int mode)
 
 void playing(GameState *gameState)
 {
-    MoveHistory h;
-    initHistory(&h);
+    initHistory(gameState);
 
     gameState->player1.piece = P1_PIECE;
     gameState->player2.piece = P2_PIECE;
@@ -167,7 +166,7 @@ void playing(GameState *gameState)
 
             int pts = calculateMoveScore(gameState->board, row, col, piece);
             gameState->player2.score += pts;
-            recordMove(&h, row, col, piece, PLAYER_2, pts);
+            recordMove(gameState, row, col, piece, PLAYER_2, pts);
             gameState->moveCount++;
             gameState->currentTurn = PLAYER_1;
             continue;
@@ -208,27 +207,27 @@ void playing(GameState *gameState)
             {
                 gameState->player2.score += pts;
             }
-            recordMove(&h, row, col, piece, gameState->currentTurn, pts);
+            recordMove(gameState, row, col, piece, gameState->currentTurn, pts);
             gameState->moveCount++;
             gameState->currentTurn = (gameState->currentTurn == PLAYER_1) ? PLAYER_2 : PLAYER_1;
         }
         else if (cmd == 'U')
         {
-            if (!undoMove(&h, gameState->board, &gameState->currentTurn, &gameState->moveCount, &gameState->player1.score, &gameState->player2.score, isPvC))
+            if (!undoMove(gameState))
             {
                 strcpy(message, "Nothing to undo!");
             }
         }
         else if (cmd == 'R')
         {
-            if (!redoMove(&h, gameState->board, &gameState->currentTurn, &gameState->moveCount, &gameState->player1.score, &gameState->player2.score, isPvC))
+            if (!redoMove(gameState))
             {
                 strcpy(message, "Nothing to redo!");
             }
         }
         else if (cmd == 'N')
         {
-            restartGame(gameState->board, &h, &gameState->player1.score, &gameState->player2.score, &gameState->currentTurn, &gameState->moveCount);
+            restartGame(gameState);
             strcpy(message, "Game restarted!");
         }
         else if (cmd == 'S')

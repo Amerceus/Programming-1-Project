@@ -1,26 +1,21 @@
-#ifndef STORAGE_H
-#define STORAGE_H
+#ifndef HISTORY_H
+#define HISTORY_H
 
 #include "types.h"
 
-// Game ID & save-file helpers 
-void storage_build_save_filename(int game_id, char *out, int out_size);
-int  storage_game_id_exists(int game_id);           // 1 if exists, 0 otherwise 
-int  storage_generate_unique_game_id(void);         // unique ID, or -1 on error 
-int  storage_has_saved_games(void);                 // 1 if >=1 save exists, 0 otherwise 
+typedef struct {
+    Move undoStack[MAX_MOVES];
+    int undoTop;
+    Move redoStack[MAX_MOVES];
+    int redoTop;
+} MoveHistory;
 
-// Save, Load, Overwrite, Cleanup (0 = ok, non-zero = error) 
-int  storage_save_game(const GameState *state);
-int  storage_load_game(int game_id, GameState *out_state);
-int  storage_delete_save(int game_id);
+void initHistory(MoveHistory *h);
+void recordMove(MoveHistory *h, int row, int col, char piece, int player, int pointsEarned);
+int canUndo(const MoveHistory *h);
+int canRedo(const MoveHistory *h);
+int undoMove(MoveHistory *h, char board[ROWS][COLS], int *currentTurn, int *movesCount, int *scoreP1, int *scoreP2, int isPvC);
+int redoMove(MoveHistory *h, char board[ROWS][COLS], int *currentTurn, int *movesCount, int *scoreP1, int *scoreP2, int isPvC);
+void restartGame(char board[ROWS][COLS], MoveHistory *h, int *scoreP1, int *scoreP2, int *currentTurn, int *movesCount);
 
-// Profiles & match history persistence (0 = ok, non-zero = error) 
-void storage_load_profiles(PlayerProfile profiles[], int *out_count);
-int  storage_save_profiles(const PlayerProfile profiles[], int count);
-int  storage_update_profiles_after_match(const GameState *state, int outcome);
-
-int  storage_append_match_record(const MatchRecord *record);
-void storage_load_match_records(MatchRecord records[], int *out_count);
-int  storage_record_finished_match(const GameState *state, int outcome);
-
-#endif // STORAGE_H 
+#endif
