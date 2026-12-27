@@ -35,6 +35,7 @@ int moving(int col, char piece, char board[ROWS][COLS])
     }
     return -1;
 }
+
 void boardbegining(char board[ROWS][COLS])
 {
     for (int i = 0; i < ROWS; i++)
@@ -208,7 +209,7 @@ void playing(GameState *gameState)
 {
     MoveHistory h;
     initHistory(&h);
-    
+
     gameState->player1.piece = P1_PIECE;
     gameState->player2.piece = P2_PIECE;
     if (!gameState->isLoadedGame)
@@ -244,10 +245,11 @@ void playing(GameState *gameState)
                 row = moving(col, piece, gameState->board);
             } while (row == -1);
 
-            recordMove(&h, row, col, piece, PLAYER_2);
+            int pts = calculateMoveScore(gameState->board, row, col, piece);
+            gameState->player2.score += pts;
+            recordMove(&h, row, col, piece, PLAYER_2, pts);
             gameState->moveCount++;
             gameState->currentTurn = PLAYER_1;
-            recalculateScores(gameState->board, &gameState->player1.score, &gameState->player2.score);
             continue;
         }
         if (message[0] != '\0')
@@ -288,28 +290,36 @@ void playing(GameState *gameState)
                 strcpy(message, "Column is full! Try another column.");
                 continue;
             }
-            recordMove(&h, row, col, piece, gameState->currentTurn);
+            int pts = calculateMoveScore(gameState->board, row, col, piece);
+            if (gameState->currentTurn == PLAYER_1)
+            {
+                gameState->player1.score += pts;
+            }
+            else
+            {
+                gameState->player2.score += pts;
+            }
+            recordMove(&h, row, col, piece, gameState->currentTurn, pts);
             gameState->moveCount++;
             gameState->currentTurn = (gameState->currentTurn == PLAYER_1) ? PLAYER_2 : PLAYER_1;
-            recalculateScores(gameState->board, &gameState->player1.score, &gameState->player2.score);
         }
         else if (cmd == 'U')
         {
-            if (!undoMove(&h, gameState->board, &gameState->currentTurn, &gameState->moveCount,&gameState->player1.score, &gameState->player2.score, isPvC))
+            if (!undoMove(&h, gameState->board, &gameState->currentTurn, &gameState->moveCount, &gameState->player1.score, &gameState->player2.score, isPvC))
             {
                 strcpy(message, "Nothing to undo!");
             }
         }
         else if (cmd == 'R')
         {
-            if (!redoMove(&h, gameState->board, &gameState->currentTurn, &gameState->moveCount,&gameState->player1.score, &gameState->player2.score, isPvC))
+            if (!redoMove(&h, gameState->board, &gameState->currentTurn, &gameState->moveCount, &gameState->player1.score, &gameState->player2.score, isPvC))
             {
                 strcpy(message, "Nothing to redo!");
             }
         }
         else if (cmd == 'N')
         {
-            restartGame(gameState->board, &h, &gameState->player1.score, &gameState->player2.score,&gameState->currentTurn, &gameState->moveCount);
+            restartGame(gameState->board, &h, &gameState->player1.score, &gameState->player2.score, &gameState->currentTurn, &gameState->moveCount);
             strcpy(message, "Game restarted!");
         }
         else if (cmd == 'S')
