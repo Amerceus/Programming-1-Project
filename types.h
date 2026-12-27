@@ -67,6 +67,7 @@ typedef struct {
     int col;
     char piece;           // 'X' or 'O'
     int player;           // 1 or 2
+    int pointsEarned;     // points scored by this move
 } Move;
 
 typedef struct {

@@ -19,6 +19,40 @@ static int pointsForChain(int length) {
     return 0;
 }
 
+int calculateMoveScore(char board[ROWS][COLS], int row, int col, char piece) {
+    if (board == NULL || piece == EMPTY || !inBounds(row, col)) {
+        return 0;
+    }
+
+    const int dr[4] = {0, 1, 1, 1};
+    const int dc[4] = {1, 0, 1, -1};
+    int earned = 0;
+
+    for (int d = 0; d < 4; d++) {
+        int length = 1;
+
+        int r = row + dr[d];
+        int c = col + dc[d];
+        while (inBounds(r, c) && board[r][c] == piece) {
+            length++;
+            r += dr[d];
+            c += dc[d];
+        }
+
+        r = row - dr[d];
+        c = col - dc[d];
+        while (inBounds(r, c) && board[r][c] == piece) {
+            length++;
+            r -= dr[d];
+            c -= dc[d];
+        }
+
+        earned += pointsForChain(length);
+    }
+
+    return earned;
+}
+
 int calculatePlayerScore(char board[ROWS][COLS], char piece) {
     if (board == NULL || piece == EMPTY) {
         return 0;
