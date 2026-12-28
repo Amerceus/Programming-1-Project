@@ -5,6 +5,7 @@
 void console_startup(void);
 void clear_screen(void);
 void pause_screen(void);
+void end_screen(void);
 void print_error(const char *msg);
 void print_success(const char *msg);
 int  read_line(char str[], int n);
