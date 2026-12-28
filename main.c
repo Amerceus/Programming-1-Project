@@ -43,7 +43,7 @@ void print_how_to_play(void) {
 void start_new_game(int mode) {
     GameState game = {0};
     clear_screen();
-    setup_new_game(&game, mode);
+    newgame(&game, mode);
     playing(&game);}
 
 void load_old_game(void){

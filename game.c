@@ -97,7 +97,7 @@ static void registerSinglePlayer(Player *p, int playerNum)
     p->score = 0;
 }
 
-void setup_new_game(GameState *gameState, int mode)
+void newgame(GameState *gameState, int mode)
 {
     gameState->mode = mode;
     gameState->isLoadedGame = 0;
