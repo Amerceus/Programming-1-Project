@@ -85,5 +85,6 @@ int main() {
                     clear_screen();
                     print_success("Thanks for playing. Goodbye!");
                     end_screen();
+                    break;
         }}
     return 0;}
