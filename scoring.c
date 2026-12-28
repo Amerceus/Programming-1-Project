@@ -1,35 +1,35 @@
 #include <stddef.h>
 #include "scoring.h"
 
-static int inBounds(int r, int c) {
-    return (r >= 0 && r < ROWS && c >= 0 && c < COLS);
+static int inBounds(int row, int col) {
+    return (row >= 0 && row < ROWS && col >= 0 && col < COLS);
 }
 
-static int pointsForChain(int length) {
-    if (length == 4) {
+static int pointsForChain(int chainLength) {
+    if (chainLength == 4) {
         return SCORE_CHAIN_4;
-    } else if (length == 5) {
+    } else if (chainLength == 5) {
         return SCORE_CHAIN_5;
-    } else if (length == 6) {
+    } else if (chainLength == 6) {
         return SCORE_CHAIN_6;
-    } else if (length == 7) {
+    } else if (chainLength == 7) {
         return SCORE_CHAIN_7;
     }
     return 0;
 }
 
-static int countDirection(char board[ROWS][COLS], int row, int col, int dr, int dc, char piece) {
-    int count = 0;
-    int r = row + dr;
-    int c = col + dc;
+static int countDirection(char board[ROWS][COLS], int startRow, int startCol, int rowStep, int colStep, char piece) {
+    int matchingPieces = 0;
+    int currentRow = startRow + rowStep;
+    int currentCol = startCol + colStep;
 
-    while (inBounds(r, c) && board[r][c] == piece) {
-        count++;
-        r += dr;
-        c += dc;
+    while (inBounds(currentRow, currentCol) && board[currentRow][currentCol] == piece) {
+        matchingPieces++;
+        currentRow += rowStep;
+        currentCol += colStep;
     }
 
-    return count;
+    return matchingPieces;
 }
 
 int calculatecurrentscore(char board[ROWS][COLS], int row, int col, char piece) {
@@ -37,16 +37,16 @@ int calculatecurrentscore(char board[ROWS][COLS], int row, int col, char piece) 
         return 0;
     }
 
-    const int dr[4] = {0, 1, 1, 1};
-    const int dc[4] = {1, 0, 1, -1};
-    int earned = 0;
+    const int rowDirections[4] = {0, 1, 1, 1};
+    const int colDirections[4] = {1, 0, 1, -1};
+    int pointsEarned = 0;
 
-    for (int d = 0; d < 4; d++) {
-        int length = 1
-                   + countDirection(board, row, col, dr[d], dc[d], piece)
-                   + countDirection(board, row, col, -dr[d], -dc[d], piece);
-        earned += pointsForChain(length);
+    for (int dir = 0; dir < 4; dir++) {
+        int chainLength = 1
+                        + countDirection(board, row, col, rowDirections[dir], colDirections[dir], piece)
+                        + countDirection(board, row, col, -rowDirections[dir], -colDirections[dir], piece);
+        pointsEarned += pointsForChain(chainLength);
     }
 
-    return earned;
+    return pointsEarned;
 }

@@ -9,7 +9,7 @@ void initHistory(GameState *state) {
     state->redoTop = -1;
 }
 
-void recordMove(GameState *state, int row, int col, char piece, int player, int pointsEarned) {
+void addmove(GameState *state, int row, int col, char piece, int player, int pointsEarned) {
     if (state == NULL || state->undoTop >= MAX_MOVES - 1) {
         return;
     }
