@@ -13,14 +13,14 @@ int putoplace(int row, int col, char piece, char board[ROWS][COLS])
 {
     if (row < 0 || row >= ROWS || col < 0 || col >= COLS)
     {
-        return 0; // Out of bounds
+        return 0;
     }
     if (board[row][col] != ' ')
     {
-        return 0; // Cell already occupied
+        return 0;
     }
     board[row][col] = piece;
-    return 1; // Successful placement
+    return 1;
 }
 
 int moving(int col, char piece, char board[ROWS][COLS])

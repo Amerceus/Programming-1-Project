@@ -82,7 +82,7 @@ int main() {
             case 4: leaderboardMenu();     break;
             case 5: print_how_to_play();   break;
             case 6:
-                clear_screen();
+                system("cls || clear");
                 print_success("Thanks for playing. Goodbye!");
                 break;
         }}
