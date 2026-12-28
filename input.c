@@ -11,7 +11,7 @@ void console_startup(void) {
     system("");}
 
 void clear_screen(void) {
-    printf("\033[2J\033[H");}
+    system("cls");}
 
 void pause_screen(void) {
     char line[INPUT_LEN + 1];

@@ -109,10 +109,12 @@ void newgame(GameState *gameState, int mode)
     {
         do
         {
+            clear_screen();
             addoneplayer(&gameState->player2, 2);
             if (strcmp(gameState->player1.fullName, gameState->player2.fullName) == 0)
             {
                 printf(COLOR_RED "Player 2 must have a different name from Player 1.\n" COLOR_RESET);
+                pause_screen();
             }
         } while (strcmp(gameState->player1.fullName, gameState->player2.fullName) == 0);
     }

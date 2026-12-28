@@ -164,7 +164,8 @@ void searchByPlayerName(void)
 
     toLowerStr(players[chosen].fullName, searchName);
 
-    printf(COLOR_YELLOW "\n=== Player Profile ===" COLOR_RESET "\n");
+    clear_screen();
+    printf(COLOR_YELLOW "=== Player Profile ===" COLOR_RESET "\n");
     printf(COLOR_WHITE "Name: " COLOR_BLUE "%s" COLOR_RESET "\n", players[chosen].fullName);
     printf(COLOR_WHITE "Age: " COLOR_BLUE "%d" COLOR_RESET "\n", players[chosen].age);
     printf(COLOR_WHITE "Matches Played: " COLOR_WHITE "%d" COLOR_RESET "\n", players[chosen].matchesPlayed);
@@ -327,6 +328,7 @@ void filterMatchesByDate(void)
 
     } while(day < 1 || day > lastDayOfMonth);
     sprintf(targetDate, "%02d/%02d/%04d", day, month, year);
+    clear_screen();
 
     MatchRecord matches[MAX_MATCHES];
     int matchCount = 0;
