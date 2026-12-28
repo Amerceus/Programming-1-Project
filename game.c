@@ -35,7 +35,7 @@ int moving(int col, char piece, char board[ROWS][COLS])
     return -1;
 }
 
-void boardbegining(char board[ROWS][COLS])
+void boardbeginning(char board[ROWS][COLS])
 {
     for (int i = 0; i < ROWS; i++)
     {
@@ -133,7 +133,7 @@ void playing(GameState *gameState)
     gameState->player2.piece = P2_PIECE;
     if (!gameState->isLoadedGame)
     {
-        boardbegining(gameState->board);
+        boardbeginning(gameState->board);
         gameState->gameId = storage_generate_unique_game_id();
         if (gameState->gameId == -1)
         {
