@@ -110,7 +110,7 @@ void printLeaderboard(void)
 void searchByPlayerName(void)
 {
     char searchName[MAX_FULL_NAME + 1];
-    printf(COLOR_YELLOW "Enter player's full name or first name to search: " COLOR_RESET);
+    printf(COLOR_YELLOW "Enter player's name (full, first, middle, or last): " COLOR_RESET);
 
     int nameLen = read_line(searchName, MAX_FULL_NAME);
     if(nameLen == 0 || nameLen > MAX_FULL_NAME)
@@ -128,18 +128,20 @@ void searchByPlayerName(void)
     int foundCount = 0;
     char playerName[MAX_FULL_NAME + 1];
     char firstName[MAX_FULL_NAME + 1];
+    char middleName[MAX_FULL_NAME + 1];
+    char lastName[MAX_FULL_NAME + 1];
 
     toLowerStr(searchName, searchName);
     for (i=0; i<playerCount; i++)
     {
         toLowerStr(players[i].fullName, playerName);
         firstName[0] = '\0';
-        sscanf(playerName, "%99s", firstName);
+        middleName[0] = '\0';
+        lastName[0] = '\0';
+        int parts = sscanf(playerName, "%99s %99s %99s", firstName, middleName, lastName);
 
-        if(strcmp(searchName, playerName) == 0 || strcmp(searchName, firstName) == 0)
-        {
+        if(strcmp(searchName, playerName) == 0 || (parts >= 1 && strcmp(searchName, firstName) == 0) || (parts >= 2 && strcmp(searchName, middleName) == 0) || (parts >= 3 && strcmp(searchName, lastName) == 0))
             matched[foundCount++] = i;
-        }
     }
 
     if(foundCount == 0)
