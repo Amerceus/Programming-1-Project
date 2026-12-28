@@ -32,7 +32,7 @@ int longestNameFromMatches(MatchRecord matches[], int matchCount)
 
 static void formatColName(const char *name, char *out, int width)
 {
-    if ((int)strlen(name) > width)
+    if((int)strlen(name) > width)
     {
         strncpy(out, name, width - 3);
         strcpy(out + (width - 3), "...");
@@ -99,7 +99,7 @@ void printLeaderboard(void)
     printf(COLOR_RED "+-----+----------------+-------------+---------------+" COLOR_RESET "\n");
 
     char playerFormat[MAX_COL_NAME + 1];
-    for(int i=0; i<playerCount; i++)
+    for (int i=0; i<playerCount; i++)
     {
         formatColName(players[i].fullName, playerFormat, maxLength);
         printf(COLOR_RED "|"  COLOR_WHITE " %-5d" COLOR_RED "|" COLOR_BLUE " %-*s " COLOR_RED "|" COLOR_WHITE " %-3d " COLOR_RED "|" COLOR_WHITE " %-14d " COLOR_RED "|" COLOR_WHITE " %-2d - %-2d - %-1d " COLOR_RED "|" COLOR_WHITE " %-13d " COLOR_RED "|" COLOR_RESET "\n", i+1, maxLength, playerFormat, players[i].age, players[i].matchesPlayed, players[i].wins, players[i].losses, players[i].draws, players[i].highestScore);
@@ -156,8 +156,7 @@ void searchByPlayerName(void)
         printf(COLOR_YELLOW "\nMultiple players found:\n" COLOR_RESET);
         for (i=0; i<foundCount; i++)
         {
-            printf(COLOR_BLUE " [%d] " COLOR_RESET "%s (Age: %d)\n",
-                   i + 1, players[matched[i]].fullName, players[matched[i]].age);
+            printf(COLOR_BLUE " [%d] " COLOR_RESET "%s (Age: %d)\n", i+1, players[matched[i]].fullName, players[matched[i]].age);
         }
         int pick = read_int(COLOR_YELLOW "Select a player: " COLOR_RESET, 1, foundCount);
         chosen = matched[pick - 1];
@@ -309,7 +308,7 @@ void filterMatchesByDate(void)
 {
     int daysInMonth[12]={31,28,31,30,31,30,31,31,30,31,30,31};
     int day, month, year, lastDayOfMonth;
-    char targetDate[MAX_DATE + 1]; // "DD/MM/YYYY" + null terminator
+    char targetDate[MAX_DATE + 1];
     do{
         day = 0; month = 0; year = 0; lastDayOfMonth = 0;
         printf(COLOR_YELLOW "Enter the date (DD/MM/YYYY): " COLOR_RESET);
@@ -449,9 +448,9 @@ void recentMatches(void)
 
 void leaderboardMenu(void)
 {
-    int choice = 0;
+    int choice=0;
 
-    while (choice != 6)
+    while (choice!=6)
     {
         clear_screen();
         printf(COLOR_YELLOW "==================================================\n");
