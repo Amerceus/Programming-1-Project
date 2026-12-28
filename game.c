@@ -77,7 +77,7 @@ void HUDprint(GameState *gameState)
     printf(COLOR_GREEN "[1-7] drop | [U] undo | [R] redo | [N] new game | [S] save | [Q] quit" COLOR_RESET "\n");
 }
 
-static void registerSinglePlayer(Player *p, int playerNum)
+static void addoneplayer(Player *p, int playerNum)
 {
     char first[MAX_NAME_PART + 1];
     char middle[MAX_NAME_PART + 1];
@@ -102,14 +102,14 @@ void newgame(GameState *gameState, int mode)
     gameState->mode = mode;
     gameState->isLoadedGame = 0;
 
-    registerSinglePlayer(&gameState->player1, 1);
+    addoneplayer(&gameState->player1, 1);
     gameState->player1.piece = P1_PIECE;
 
     if (gameState->mode == MODE_PVP)
     {
         do
         {
-            registerSinglePlayer(&gameState->player2, 2);
+            addoneplayer(&gameState->player2, 2);
             if (strcmp(gameState->player1.fullName, gameState->player2.fullName) == 0)
             {
                 printf(COLOR_RED "Player 2 must have a different name from Player 1.\n" COLOR_RESET);
@@ -165,9 +165,9 @@ void playing(GameState *gameState)
                 row = moving(col, piece, gameState->board);
             } while (row == -1);
 
-            int pts = calculateMoveScore(gameState->board, row, col, piece);
+            int pts = calculatecurrentscore(gameState->board, row, col, piece);
             gameState->player2.score += pts;
-            recordMove(gameState, row, col, piece, PLAYER_2, pts);
+            addmove(gameState, row, col, piece, PLAYER_2, pts);
             gameState->moveCount++;
             gameState->currentTurn = PLAYER_1;
             continue;
@@ -199,7 +199,7 @@ void playing(GameState *gameState)
                 strcpy(message, "Column is full! Try another column.");
                 continue;
             }
-            int pts = calculateMoveScore(gameState->board, row, col, piece);
+            int pts = calculatecurrentscore(gameState->board, row, col, piece);
             if (gameState->currentTurn == PLAYER_1)
             {
                 gameState->player1.score += pts;
@@ -208,7 +208,7 @@ void playing(GameState *gameState)
             {
                 gameState->player2.score += pts;
             }
-            recordMove(gameState, row, col, piece, gameState->currentTurn, pts);
+            addmove(gameState, row, col, piece, gameState->currentTurn, pts);
             gameState->moveCount++;
             gameState->currentTurn = (gameState->currentTurn == PLAYER_1) ? PLAYER_2 : PLAYER_1;
         }

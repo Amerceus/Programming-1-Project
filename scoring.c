@@ -32,7 +32,7 @@ static int countDirection(char board[ROWS][COLS], int row, int col, int dr, int 
     return count;
 }
 
-int calculateMoveScore(char board[ROWS][COLS], int row, int col, char piece) {
+int calculatecurrentscore(char board[ROWS][COLS], int row, int col, char piece) {
     if (board == NULL || piece == EMPTY_CELL || !inBounds(row, col)) {
         return 0;
     }
