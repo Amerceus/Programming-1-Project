@@ -1,2 +1,13 @@
+<<<<<<< HEAD
 mj ye mj|6|1|1|0|0|900
 M A R|6|1|1|0|0|1000
+=======
+Ahmed M. Hassan|19|4|3|0|1|400
+Youssef A. Ali|20|3|2|1|0|400
+Omar T. Ibrahim|21|3|1|1|1|450
+Karim H. Farid|19|2|1|0|1|450
+Sara K. Mahmoud|19|2|0|1|1|200
+Laila S. Nabil|20|2|0|2|0|300
+Nour E. Samir|18|1|0|1|0|150
+Computer|0|3|1|2|0|300
+>>>>>>> a727632d560dbe8ff858eff1401a47380511882a

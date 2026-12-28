@@ -108,6 +108,22 @@ void read_name(const char *prompt, char name[]) {
     name[0] = (char)toupper((unsigned char)name[0]);
     for (i = 1; name[i] != '\0'; i++)
         name[i] = (char)tolower((unsigned char)name[i]);}
+
+void read_middle_name(const char *prompt, char name[]) {
+    int length, i;
+    while (1) {
+        printf("%s", prompt);
+        length = read_line(name, MAX_NAME_PART);
+        int isInitialWithDot = (length == 2 && isalpha((unsigned char)name[0]) && name[1] == '.');
+        int isFullName = (length <= MAX_NAME_PART && is_valid_name(name));
+        if (isInitialWithDot || isFullName)
+            break;
+        printf(COLOR_RED "Invalid middle name. Use 1 to %d English letters, or an initial (e.g. M.)."
+               COLOR_RESET "\n", MAX_NAME_PART);
+    }
+    name[0] = (char)toupper((unsigned char)name[0]);
+    for (i = 1; name[i] != '\0'; i++)
+        name[i] = (char)tolower((unsigned char)name[i]);}
         
 void get_timestamp(char str[]) {
     time_t now = time(NULL);

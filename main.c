@@ -55,10 +55,13 @@ void load_old_game(void){
         return;
     }
     int gameId = read_int("Enter Game ID to load (1000-9999): ", MIN_GAME_ID, MAX_GAME_ID);
-    if (storage_load_game(gameId, &game) == 0) {
+    if (storage_game_id_finished(gameId)) {
+        printf(COLOR_RED "Error: Game ID #%d has already finished and cannot be loaded." COLOR_RESET "\n", gameId);
+        pause_screen();
+    } else if (storage_load_game(gameId, &game) == 0) {
         playing(&game);
     } else {
-        print_error("Could not load that Game ID (not found or already finished).");
+        print_error("Error: No saved game found with that Game ID.");
         pause_screen();
     }}
 
@@ -79,7 +82,7 @@ int main() {
             case 4: leaderboardMenu();     break;
             case 5: print_how_to_play();   break;
             case 6:
-                system("cls");
+                system("cls || clear");
                 print_success("Thanks for playing. Goodbye!");
                 break;
         }}

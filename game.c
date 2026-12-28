@@ -13,14 +13,14 @@ int putoplace(int row, int col, char piece, char board[ROWS][COLS])
 {
     if (row < 0 || row >= ROWS || col < 0 || col >= COLS)
     {
-        return 0; // Out of bounds
+        return 0;
     }
     if (board[row][col] != ' ')
     {
-        return 0; // Cell already occupied
+        return 0;
     }
     board[row][col] = piece;
-    return 1; // Successful placement
+    return 1;
 }
 
 int moving(int col, char piece, char board[ROWS][COLS])
@@ -35,7 +35,7 @@ int moving(int col, char piece, char board[ROWS][COLS])
     return -1;
 }
 
-void boardbegining(char board[ROWS][COLS])
+void boardbeginning(char board[ROWS][COLS])
 {
     for (int i = 0; i < ROWS; i++)
     {
@@ -85,7 +85,7 @@ static void registerSinglePlayer(Player *p, int playerNum)
 
     printf(COLOR_BLUE "\n--- Player %d Registration ---\n" COLOR_RESET, playerNum);
     read_name(COLOR_YELLOW "Enter First Name: " COLOR_RESET, first);
-    read_name(COLOR_YELLOW "Enter Middle Name: " COLOR_RESET, middle);
+    read_middle_name(COLOR_YELLOW "Enter Middle Name (or initial e.g. M.): " COLOR_RESET, middle);
     read_name(COLOR_YELLOW "Enter Last Name: " COLOR_RESET, last);
 
     strcpy(p->fullName, first);
@@ -133,11 +133,12 @@ void playing(GameState *gameState)
     gameState->player2.piece = P2_PIECE;
     if (!gameState->isLoadedGame)
     {
-        boardbegining(gameState->board);
+        boardbeginning(gameState->board);
         gameState->gameId = storage_generate_unique_game_id();
         if (gameState->gameId == -1)
         {
             printf(COLOR_RED "Error: Could not generate a unique Game ID.\n" COLOR_RESET);
+            pause_screen();
             return;
         }
         get_timestamp(gameState->timestamp);
@@ -152,7 +153,7 @@ void playing(GameState *gameState)
 
     while (gameState->moveCount < MAX_MOVES)
     {
-        system("cls");
+        clear_screen();
         HUDprint(gameState);
         if (isPvC && gameState->currentTurn == PLAYER_2)
         {
@@ -257,7 +258,7 @@ void playing(GameState *gameState)
     }
     if (gameState->moveCount >= MAX_MOVES)
     {
-        system("cls");
+        clear_screen();
         HUDprint(gameState);
         printf(COLOR_YELLOW "\nGame over! Maximum moves reached.\n" COLOR_RESET);
         int outcome = DRAW;

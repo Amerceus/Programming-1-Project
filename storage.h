@@ -4,6 +4,7 @@
 #include "definitions.h"
 
 void storage_build_save_filename(int game_id, char *out, int out_size);
+int  storage_game_id_finished(int game_id);         // 1 if finished, 0 otherwise
 int  storage_game_id_exists(int game_id);           // 1 if exists, 0 otherwise
 int  storage_generate_unique_game_id(void);         // unique ID, or -1 on error
 int  storage_has_saved_games(void);                 // 1 if >=1 save exists, 0 otherwise

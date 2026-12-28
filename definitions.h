@@ -1,5 +1,5 @@
-#ifndef TYPES_H
-#define TYPES_H
+#ifndef DEFINITIONS_H
+#define DEFINITIONS_H
 
 #define ROWS       6
 #define COLS       7

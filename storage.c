@@ -7,7 +7,7 @@
 #include "input.h"
 
 /* Finished match check: match_history.txt (starts with "<gameId>|") */
-static int isMatchFinished(int game_id) {
+int storage_game_id_finished(int game_id) {
     FILE *fp = fopen(MATCH_HISTORY_FILE, "r");
     char line[MAX_LINE_LEN + 1];
     int recorded_id;
@@ -95,7 +95,7 @@ int storage_game_id_exists(int game_id) { //
     }
 
     /* 2. Finished match check: match_history.txt (starts with "<gameId>|") */
-    return isMatchFinished(game_id);
+    return storage_game_id_finished(game_id);
 }
 
 int storage_generate_unique_game_id(void) { //
@@ -185,12 +185,12 @@ int storage_load_game(int game_id, GameState *out_state) { //
     char modeStr[16];
     FILE *fp;
     int boardStarted = 0, rowsRead = 0, countedMoves = 0;
-    int hasP1 = 0, hasP2 = 0, tmp;
+    int hasP1 = 0, hasP2 = 0, hasMode = 0, tmp;
 
     if (out_state == NULL || game_id < MIN_GAME_ID || game_id > MAX_GAME_ID)
         return -1;
 
-    if (isMatchFinished(game_id))
+    if (storage_game_id_finished(game_id))
         return -1;
 
     storage_build_save_filename(game_id, filename, sizeof(filename));
@@ -216,7 +216,13 @@ int storage_load_game(int game_id, GameState *out_state) { //
             } else if (sscanf(line, "TIMESTAMP: %31[^\r\n]", out_state->timestamp) == 1) {
                 /* parsed timestamp */
             } else if (sscanf(line, "MODE: %15s", modeStr) == 1) {
-                out_state->mode = (strcmp(modeStr, "PvC") == 0) ? MODE_PVC : MODE_PVP;
+                if (strcmp(modeStr, "PvC") == 0) {
+                    out_state->mode = MODE_PVC;
+                    hasMode = 1;
+                } else if (strcmp(modeStr, "PvP") == 0) {
+                    out_state->mode = MODE_PVP;
+                    hasMode = 1;
+                }
             } else if (sscanf(line, "TURN: %d", &tmp) == 1) {
                 out_state->currentTurn = tmp;
             } else if (sscanf(line, "PLAYER1_NAME: %99[^\r\n]", out_state->player1.fullName) == 1) {
@@ -259,8 +265,14 @@ int storage_load_game(int game_id, GameState *out_state) { //
 
     fclose(fp);
 
-    if (!boardStarted || rowsRead != ROWS || !hasP1 || !hasP2 ||
+    if (!boardStarted || rowsRead != ROWS || !hasP1 || !hasP2 || !hasMode ||
         (out_state->currentTurn != PLAYER_1 && out_state->currentTurn != PLAYER_2) ||
+        out_state->player1.score < 0 || out_state->player2.score < 0 ||
+        out_state->player1.age < MIN_AGE || out_state->player1.age > MAX_AGE ||
+        (out_state->mode == MODE_PVP && (out_state->player2.age < MIN_AGE || out_state->player2.age > MAX_AGE)) ||
+        (out_state->mode == MODE_PVC && out_state->player2.age != 0) ||
+        strchr(out_state->player1.fullName, '|') != NULL ||
+        strchr(out_state->player2.fullName, '|') != NULL ||
         countedMoves <= 0 || countedMoves >= MAX_MOVES) {
         return -1;
     }

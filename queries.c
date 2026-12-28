@@ -110,9 +110,10 @@ void printLeaderboard(void)
 void searchByPlayerName(void)
 {
     char searchName[MAX_FULL_NAME + 1];
-    printf(COLOR_YELLOW " Enter the full name of the player to search: " COLOR_RESET);
+    printf(COLOR_YELLOW "Enter player's name (full, first, middle, or last): " COLOR_RESET);
 
-    if(!read_line(searchName, MAX_FULL_NAME))
+    int nameLen = read_line(searchName, MAX_FULL_NAME);
+    if(nameLen == 0 || nameLen > MAX_FULL_NAME)
     {
         printf(COLOR_RED "Player not found." COLOR_RESET "\n");
         return;
@@ -122,31 +123,56 @@ void searchByPlayerName(void)
     int playerCount = 0;
     storage_load_profiles(players, &playerCount);
 
-    int i, check=0;
+    int i;
+    int matched[MAX_PLAYERS];
+    int foundCount = 0;
     char playerName[MAX_FULL_NAME + 1];
+    char firstName[MAX_FULL_NAME + 1];
+    char middleName[MAX_FULL_NAME + 1];
+    char lastName[MAX_FULL_NAME + 1];
+
     toLowerStr(searchName, searchName);
     for (i=0; i<playerCount; i++)
     {
         toLowerStr(players[i].fullName, playerName);
-        if(strcmp(searchName, playerName) == 0)
-        {
-            check=1;
-            printf(COLOR_YELLOW "\n=== Player Profile ===" COLOR_RESET "\n");
-            printf(COLOR_WHITE "Name: " COLOR_BLUE "%s" COLOR_RESET "\n", players[i].fullName);
-            printf(COLOR_WHITE "Age: " COLOR_BLUE "%d" COLOR_RESET "\n", players[i].age);
-            printf(COLOR_WHITE "Matches Played: " COLOR_WHITE "%d" COLOR_RESET "\n", players[i].matchesPlayed);
-            printf(COLOR_WHITE "Wins: " COLOR_GREEN "%d" COLOR_RESET "\n", players[i].wins);
-            printf(COLOR_WHITE "Losses: " COLOR_RED "%d" COLOR_RESET "\n", players[i].losses);
-            printf(COLOR_WHITE "Draws: " COLOR_WHITE "%d" COLOR_RESET "\n", players[i].draws);
-            printf(COLOR_WHITE "Highest Score: " COLOR_GREEN "%d" COLOR_RESET "\n\n", players[i].highestScore);
-            break;
-        }
+        firstName[0] = '\0';
+        middleName[0] = '\0';
+        lastName[0] = '\0';
+        int parts = sscanf(playerName, "%99s %99s %99s", firstName, middleName, lastName);
+
+        if(strcmp(searchName, playerName) == 0 || (parts >= 1 && strcmp(searchName, firstName) == 0) || (parts >= 2 && strcmp(searchName, middleName) == 0) || (parts >= 3 && strcmp(searchName, lastName) == 0))
+            matched[foundCount++] = i;
     }
-    if(!check)
+
+    if(foundCount == 0)
     {
         printf(COLOR_RED "Player not found.\n" COLOR_RESET);
         return;
     }
+
+    int chosen = matched[0];
+    if(foundCount > 1)
+    {
+        printf(COLOR_YELLOW "\nMultiple players found:\n" COLOR_RESET);
+        for (i=0; i<foundCount; i++)
+        {
+            printf(COLOR_BLUE " [%d] " COLOR_RESET "%s (Age: %d)\n",
+                   i + 1, players[matched[i]].fullName, players[matched[i]].age);
+        }
+        int pick = read_int(COLOR_YELLOW "Select a player: " COLOR_RESET, 1, foundCount);
+        chosen = matched[pick - 1];
+    }
+
+    toLowerStr(players[chosen].fullName, searchName);
+
+    printf(COLOR_YELLOW "\n=== Player Profile ===" COLOR_RESET "\n");
+    printf(COLOR_WHITE "Name: " COLOR_BLUE "%s" COLOR_RESET "\n", players[chosen].fullName);
+    printf(COLOR_WHITE "Age: " COLOR_BLUE "%d" COLOR_RESET "\n", players[chosen].age);
+    printf(COLOR_WHITE "Matches Played: " COLOR_WHITE "%d" COLOR_RESET "\n", players[chosen].matchesPlayed);
+    printf(COLOR_WHITE "Wins: " COLOR_GREEN "%d" COLOR_RESET "\n", players[chosen].wins);
+    printf(COLOR_WHITE "Losses: " COLOR_RED "%d" COLOR_RESET "\n", players[chosen].losses);
+    printf(COLOR_WHITE "Draws: " COLOR_WHITE "%d" COLOR_RESET "\n", players[chosen].draws);
+    printf(COLOR_WHITE "Highest Score: " COLOR_GREEN "%d" COLOR_RESET "\n\n", players[chosen].highestScore);
 
     MatchRecord matches[MAX_MATCHES];
     int matchCount = 0;
@@ -287,10 +313,10 @@ void filterMatchesByDate(void)
     do{
         day = 0; month = 0; year = 0; lastDayOfMonth = 0;
         printf(COLOR_YELLOW "Enter the date (DD/MM/YYYY): " COLOR_RESET);
-        read_line(targetDate, MAX_DATE);
+        int dateLen = read_line(targetDate, MAX_DATE);
 
         int parsed = 0;
-        if(sscanf(targetDate, "%d/%d/%d%n", &day, &month, &year, &parsed) == 3 && targetDate[parsed] == '\0' && year >= 1970 && year <= 2100 && month >= 1 && month <= 12)
+        if(dateLen <= MAX_DATE && sscanf(targetDate, "%d/%d/%d%n", &day, &month, &year, &parsed) == 3 && targetDate[parsed] == '\0' && year >= 1970 && year <= 2100 && month >= 1 && month <= 12)
         {
             lastDayOfMonth = daysInMonth[month - 1];
             if(month == 2 && ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)))
