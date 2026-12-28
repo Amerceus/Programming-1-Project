@@ -12,8 +12,7 @@ static int pointsForChain(int length) {
         return SCORE_CHAIN_5;
     } else if (length == 6) {
         return SCORE_CHAIN_6;
-    } else if (length >= 7) {
-        /* Change to SCORE_CHAIN_6 if your rubric caps scores at 6 in a row */
+    } else if (length == 7) {
         return 250;
     }
     return 0;
