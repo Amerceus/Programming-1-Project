@@ -85,7 +85,7 @@ static void registerSinglePlayer(Player *p, int playerNum)
 
     printf(COLOR_BLUE "\n--- Player %d Registration ---\n" COLOR_RESET, playerNum);
     read_name(COLOR_YELLOW "Enter First Name: " COLOR_RESET, first);
-    read_name(COLOR_YELLOW "Enter Middle Name: " COLOR_RESET, middle);
+    read_middle_name(COLOR_YELLOW "Enter Middle Name (or initial e.g. M.): " COLOR_RESET, middle);
     read_name(COLOR_YELLOW "Enter Last Name: " COLOR_RESET, last);
 
     strcpy(p->fullName, first);
