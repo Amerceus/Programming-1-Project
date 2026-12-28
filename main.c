@@ -79,11 +79,11 @@ int main() {
             case 1: start_new_game(MODE_PVP); break;
             case 2: start_new_game(MODE_PVC); break;
             case 3: load_old_game();          break;
-            case 4: leaderboardMenu();     break;
-            case 5: print_how_to_play();   break;
+            case 4: leaderboardMenu();        break;
+            case 5: print_how_to_play();      break;
             case 6:
                     clear_screen();
                     print_success("Thanks for playing. Goodbye!");
-                    end_screen();
+                    end_screen();             break;
         }}
     return 0;}
