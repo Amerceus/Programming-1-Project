@@ -18,6 +18,11 @@ void pause_screen(void) {
     printf("\nPress Enter to continue...");
     read_line(line, INPUT_LEN);}
 
+void end_screen(void) {
+    char line[INPUT_LEN + 1];
+    printf("\nPress Enter to close the game...");
+    read_line(line, INPUT_LEN);}
+
 void print_error(const char *msg) {
     printf(COLOR_RED "%s" COLOR_RESET "\n", msg);}
 
