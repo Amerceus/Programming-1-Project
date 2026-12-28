@@ -14,6 +14,7 @@
 #define SCORE_CHAIN_4    100
 #define SCORE_CHAIN_5    150
 #define SCORE_CHAIN_6    200
+#define SCORE_CHAIN_7    250
 
 #define MODE_PVP         1
 #define MODE_PVC         2

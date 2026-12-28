@@ -13,7 +13,7 @@ static int pointsForChain(int length) {
     } else if (length == 6) {
         return SCORE_CHAIN_6;
     } else if (length == 7) {
-        return 250;
+        return SCORE_CHAIN_7;
     }
     return 0;
 }
