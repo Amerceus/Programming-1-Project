@@ -1,0 +1,17 @@
+GAME_ID: 5321
+TIMESTAMP: 2026-12-27 20:57:02
+MODE: PvC
+TURN: 1
+PLAYER1_NAME: You Hid Away
+PLAYER1_AGE: 95
+PLAYER1_SCORE: 0
+PLAYER2_NAME: Computer
+PLAYER2_AGE: 0
+PLAYER2_SCORE: 0
+BOARD:
+. . . . . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+X . . . . O .
