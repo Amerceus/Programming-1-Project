@@ -34,7 +34,8 @@ void print_how_to_play(void) {
     printf(COLOR_YELLOW "--- SCORING (row, column or diagonal) ---" COLOR_RESET "\n\n");
     printf("  4 in a row = 100 points\n");
     printf("  5 in a row = 150 points\n");
-    printf("  6 in a row = 200 points\n\n");
+    printf("  6 in a row = 200 points\n");
+    printf("  7 in a row = 250 points\n\n");
     printf(COLOR_YELLOW "--- COMMANDS DURING A GAME ---" COLOR_RESET "\n\n");
     printf("  1-7 Drop    U Undo    R Redo\n");
     printf("  N Restart   S Save    Q Quit\n");
