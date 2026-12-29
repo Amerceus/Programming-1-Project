@@ -76,21 +76,6 @@ int read_int(const char *prompt, int min, int max) {
         printf(RED "Invalid input. Enter a whole number from %d to %d."
                RESET "\n", min, max);}}
 
-char read_command(const char *prompt, const char *allowed) {
-    char line[INPUT_LEN + 1];
-    char c;
-    int length, i;
-    while (1) {
-        printf("%s", prompt);
-        length = read_line(line, INPUT_LEN);
-        if (length == 1) {
-            c = (char)toupper((unsigned char)line[0]);
-            for (i = 0; allowed[i] != '\0'; i++) {
-                if (allowed[i] == c)
-                    return c;}}
-        print_error("Invalid command. Please try again.");
-    }}
-
 int is_valid_name(const char name[]) {
     int i;
     if (!isalpha((unsigned char)name[0]))
