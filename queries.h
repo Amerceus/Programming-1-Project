@@ -2,7 +2,7 @@
 #define QUERIES_H
 #include "definitions.h"
 
-PlayerProfile *sortByHighestScore(int *playerCount);
+Profile *sortByHighestScore(int *playerCount);
 void searchByPlayerName(void);
 void printLeaderboard(void);
 void highestScoreLookup(void);

@@ -1,113 +1,111 @@
 #ifndef DEFINITIONS_H
 #define DEFINITIONS_H
 
-#define ROWS       6
-#define COLS       7
-#define MAX_MOVES  (ROWS * COLS) /* 42 playable cells */
-#define MAX_NAME   100
+#define ROWS 6
+#define COLS 7
+#define MAX_MOVES (ROWS * COLS)
 
-#define EMPTY_CELL       ' '
-#define FILE_EMPTY_CELL  '.'
-#define P1_PIECE         'X'
-#define P2_PIECE         'O'
+#define EMPTY ' '
+#define FILE_EMPTY '.'
+#define P1_SYM 'X'
+#define P2_SYM 'O'
 
-#define SCORE_CHAIN_4    100
-#define SCORE_CHAIN_5    150
-#define SCORE_CHAIN_6    200
-#define SCORE_CHAIN_7    250
+#define PTS_4 100
+#define PTS_5 150
+#define PTS_6 200
+#define PTS_7 250
 
-#define MODE_PVP         1
-#define MODE_PVC         2
+#define PVP 1
+#define PVC 2
 
-#define PLAYER_1         1
-#define PLAYER_2         2
+#define P1 1
+#define P2 2
 
-#define DRAW     0
-#define P1_WIN   1
-#define P2_WIN   2
+#define DRAW 0
+#define P1_WIN 1
+#define P2_WIN 2
 
-#define PLAYERS_FILE       "players.txt"
-#define MATCH_HISTORY_FILE "match_history.txt"
-#define SAVE_FILE_PREFIX   "game_"
-#define SAVE_FILE_EXT      ".txt"
+#define PLAYERS_FILE "players.txt"
+#define HISTORY_FILE "match_history.txt"
+#define SAVE_PREFIX "game_"
+#define SAVE_EXT ".txt"
 
-#define MAX_NAME_PART    31
-#define MAX_FULL_NAME    99
-#define MAX_COL_NAME     30
-#define MAX_TIMESTAMP    31  /* "YYYY-MM-DD HH:MM:SS" */
-#define MAX_DATE         15  /* "DD/MM/YYYY" */
-#define MAX_FILENAME     63  /* "game_1001.txt" */
-#define MAX_LINE_LEN     255
+#define PART_LEN 31
+#define NAME_LEN 99
+#define COL_WIDTH 30
+#define TIME_LEN 31
+#define DATE_LEN 15
+#define FILE_LEN 63
+#define LINE_LEN 255
 
-#define MAX_PLAYERS      200
-#define MAX_MATCHES      500
+#define MAX_PLAYERS 200
+#define MAX_MATCHES 500
 
-#define MIN_GAME_ID      1000
-#define MAX_GAME_ID      9999
+#define MIN_ID 1000
+#define MAX_ID 9999
 
-#define MIN_AGE          5
-#define MAX_AGE          120
+#define MIN_AGE 5
+#define MAX_AGE 120
 
-#define COLOR_RESET      "\x1b[0m"
-#define COLOR_BLUE       "\x1b[1;34m"
-#define COLOR_RED        "\x1b[1;31m"
-#define COLOR_WHITE      "\x1b[1;37m"
-#define COLOR_YELLOW     "\x1b[1;33m"
-#define COLOR_GREEN      "\x1b[1;32m"
-#define COLOR_CYAN       "\x1b[1;36m"
+#define RESET "\x1b[0m"
+#define BLUE "\x1b[1;34m"
+#define RED "\x1b[1;31m"
+#define WHITE "\x1b[1;37m"
+#define YELLOW "\x1b[1;33m"
+#define GREEN "\x1b[1;32m"
+#define CYAN "\x1b[1;36m"
 
 typedef struct {
-    char fullName[MAX_NAME];
+    char name[NAME_LEN + 1];
     int age;
     int score;
-    char piece;           // 'X' or 'O'
+    char piece;
 } Player;
 
 typedef struct {
     int row;
     int col;
-    char piece;           // 'X' or 'O'
-    int player;           // 1 or 2
-    int pointsEarned;     // points scored by this move
+    char piece;
+    int player;
+    int points;
 } Move;
 
 typedef struct {
-    int gameId;
-    int mode;             // 1 = PvP, 2 = PvC
-    int currentTurn;      // 1 or 2
-    int moveCount;        // 0 to 42
-    int isLoadedGame;     // 0 = new, 1 = loaded
-    char timestamp[32];   // "YYYY-MM-DD HH:MM:SS"
+    int id;
+    int mode;
+    int turn;
+    int moves;
+    int loaded;
+    char timestamp[TIME_LEN + 1];
     char board[ROWS][COLS];
-    Player player1;
-    Player player2;
-
+    Player p1;
+    Player p2;
     Move undoStack[MAX_MOVES];
-    int undoTop;          // -1 when empty
+    int undoTop;
     Move redoStack[MAX_MOVES];
-    int redoTop;          // -1 when empty
-} GameState;
+    int redoTop;
+} Game;
 
 typedef struct {
-    char fullName[MAX_NAME];
+    char name[NAME_LEN + 1];
     int age;
-    int matchesPlayed;
+    int played;
     int wins;
     int losses;
     int draws;
-    int highestScore;
-} PlayerProfile;
+    int highScore;
+} Profile;
 
 typedef struct {
-    int gameId;
-    char timestamp[32];   // "YYYY-MM-DD HH:MM:SS"
-    char date[16];        // "DD/MM/YYYY"
-    int mode;             // 1 = PvP, 2 = PvC
-    char player1Name[MAX_NAME];
-    int player1Score;
-    char player2Name[MAX_NAME];
-    int player2Score;
-    int outcome;          // 0 = Draw, 1 = P1 Win, 2 = P2 Win
-} MatchRecord;
+    int id;
+    char timestamp[TIME_LEN + 1];
+    char date[DATE_LEN + 1];
+    int mode;
+    char p1Name[NAME_LEN + 1];
+    int p1Score;
+    char p2Name[NAME_LEN + 1];
+    int p2Score;
+    int outcome;
+} Match;
 
 #endif

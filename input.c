@@ -5,7 +5,7 @@
 #include "input.h"
 #include "definitions.h"
 
-#define INPUT_LEN 50   
+#define INPUT_LEN 50
 
 void console_startup(void) {
     system("");}
@@ -24,10 +24,10 @@ void end_screen(void) {
     read_line(line, INPUT_LEN);}
 
 void print_error(const char *msg) {
-    printf(COLOR_RED "%s" COLOR_RESET "\n", msg);}
+    printf(RED "%s" RESET "\n", msg);}
 
 void print_success(const char *msg) {
-    printf(COLOR_GREEN "%s" COLOR_RESET "\n", msg);}
+    printf(GREEN "%s" RESET "\n", msg);}
 
 int read_line(char str[], int n) {
     int ch, i = 0, tooLong = 0;
@@ -38,7 +38,7 @@ int read_line(char str[], int n) {
         } else {
             tooLong = 1;} }
     str[i] = '\0';
-    if (ch == EOF && i == 0) {  
+    if (ch == EOF && i == 0) {
         printf("\nInput closed. Goodbye!\n");
         exit(0);
     }
@@ -49,18 +49,18 @@ int read_line(char str[], int n) {
 int string_to_Int(const char str[]) {
     int i = 0, digits = 0, value = 0;
 
-    while (str[i] == ' ')                 
+    while (str[i] == ' ')
         i++;
     while (isdigit((unsigned char)str[i])) {
         digits++;
-        if (digits > 9)                  
+        if (digits > 9)
             return -1;
         value = value * 10 + (str[i] - '0');
         i++;
     }
-    while (str[i] == ' ')                
+    while (str[i] == ' ')
         i++;
-    if (digits == 0 || str[i] != '\0')    
+    if (digits == 0 || str[i] != '\0')
         return -1;
     return value;}
 
@@ -73,8 +73,8 @@ int read_int(const char *prompt, int min, int max) {
         value = string_to_Int(line);
         if (length <= INPUT_LEN && value >= min && value <= max)
             return value;
-        printf(COLOR_RED "Invalid input. Enter a whole number from %d to %d."
-               COLOR_RESET "\n", min, max);}}
+        printf(RED "Invalid input. Enter a whole number from %d to %d."
+               RESET "\n", min, max);}}
 
 char read_command(const char *prompt, const char *allowed) {
     char line[INPUT_LEN + 1];
@@ -93,7 +93,7 @@ char read_command(const char *prompt, const char *allowed) {
 
 int is_valid_name(const char name[]) {
     int i;
-    if (!isalpha((unsigned char)name[0]))   
+    if (!isalpha((unsigned char)name[0]))
         return 0;
     for (i = 0; name[i] != '\0'; i++) {
         if (!isalpha((unsigned char)name[i]) && name[i] != '-')
@@ -104,11 +104,11 @@ void read_name(const char *prompt, char name[]) {
     int length, i;
     while (1) {
         printf("%s", prompt);
-        length = read_line(name, MAX_NAME_PART);
-        if (length <= MAX_NAME_PART && is_valid_name(name))
+        length = read_line(name, PART_LEN);
+        if (length <= PART_LEN && is_valid_name(name))
             break;
-        printf(COLOR_RED "Invalid name. Use 1 to %d English letters, no spaces."
-               COLOR_RESET "\n", MAX_NAME_PART);
+        printf(RED "Invalid name. Use 1 to %d English letters, no spaces."
+               RESET "\n", PART_LEN);
     }
     name[0] = (char)toupper((unsigned char)name[0]);
     for (i = 1; name[i] != '\0'; i++)
@@ -118,27 +118,27 @@ void read_middle_name(const char *prompt, char name[]) {
     int length, i;
     while (1) {
         printf("%s", prompt);
-        length = read_line(name, MAX_NAME_PART);
+        length = read_line(name, PART_LEN);
         int isInitialWithDot = (length == 2 && isalpha((unsigned char)name[0]) && name[1] == '.');
-        int isFullName = (length <= MAX_NAME_PART && is_valid_name(name));
+        int isFullName = (length <= PART_LEN && is_valid_name(name));
         if (isInitialWithDot || isFullName)
             break;
-        printf(COLOR_RED "Invalid middle name. Use 1 to %d English letters, or an initial (e.g. M.)."
-               COLOR_RESET "\n", MAX_NAME_PART);
+        printf(RED "Invalid middle name. Use 1 to %d English letters, or an initial (e.g. M.)."
+               RESET "\n", PART_LEN);
     }
     name[0] = (char)toupper((unsigned char)name[0]);
     for (i = 1; name[i] != '\0'; i++)
         name[i] = (char)tolower((unsigned char)name[i]);}
-        
+
 void get_timestamp(char str[]) {
     time_t now = time(NULL);
     struct tm *t = localtime(&now);
-    strftime(str, MAX_TIMESTAMP + 1, "%Y-%m-%d %H:%M:%S", t);}
+    strftime(str, TIME_LEN + 1, "%Y-%m-%d %H:%M:%S", t);}
 
 void get_date(char str[]) {
     time_t now = time(NULL);
     struct tm *t = localtime(&now);
-    strftime(str, MAX_DATE + 1, "%d/%m/%Y", t);}
+    strftime(str, DATE_LEN + 1, "%d/%m/%Y", t);}
 
 void toLowerStr(const char *inputString, char *outputString)
 {

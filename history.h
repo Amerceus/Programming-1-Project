@@ -3,12 +3,12 @@
 
 #include "definitions.h"
 
-void initHistory(GameState *state);
-void addmove(GameState *state, int row, int col, char piece, int player, int pointsEarned);
-int canUndo(const GameState *state);
-int canRedo(const GameState *state);
-int undoMove(GameState *state);
-int redoMove(GameState *state);
-void restartGame(GameState *state);
+void initHistory(Game *state);
+void addmove(Game *state, int row, int col, char piece, int player, int points);
+int canUndo(const Game *state);
+int canRedo(const Game *state);
+int undoMove(Game *state);
+int redoMove(Game *state);
+void restartGame(Game *state);
 
 #endif

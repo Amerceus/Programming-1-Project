@@ -1,7 +1,7 @@
 #include <stddef.h>
 #include "history.h"
 
-void initHistory(GameState *state) {
+void initHistory(Game *state) {
     if (state == NULL) {
         return;
     }
@@ -9,7 +9,7 @@ void initHistory(GameState *state) {
     state->redoTop = -1;
 }
 
-void addmove(GameState *state, int row, int col, char piece, int player, int pointsEarned) {
+void addmove(Game *state, int row, int col, char piece, int player, int points) {
     if (state == NULL || state->undoTop >= MAX_MOVES - 1) {
         return;
     }
@@ -18,19 +18,19 @@ void addmove(GameState *state, int row, int col, char piece, int player, int poi
     state->undoStack[state->undoTop].col = col;
     state->undoStack[state->undoTop].piece = piece;
     state->undoStack[state->undoTop].player = player;
-    state->undoStack[state->undoTop].pointsEarned = pointsEarned;
+    state->undoStack[state->undoTop].points = points;
     state->redoTop = -1;
 }
 
-int canUndo(const GameState *state) {
+int canUndo(const Game *state) {
     return (state != NULL && state->undoTop >= 0);
 }
 
-int canRedo(const GameState *state) {
+int canRedo(const Game *state) {
     return (state != NULL && state->redoTop >= 0);
 }
 
-static int undoSingleStep(GameState *state) {
+static int undoSingleStep(Game *state) {
     if (!canUndo(state)) {
         return 0;
     }
@@ -38,19 +38,19 @@ static int undoSingleStep(GameState *state) {
     state->undoTop--;
     state->redoTop++;
     state->redoStack[state->redoTop] = m;
-    state->board[m.row][m.col] = EMPTY_CELL;
-    state->moveCount--;
-    state->currentTurn = m.player;
+    state->board[m.row][m.col] = EMPTY;
+    state->moves--;
+    state->turn = m.player;
 
-    if (m.player == PLAYER_1) {
-        state->player1.score -= m.pointsEarned;
+    if (m.player == P1) {
+        state->p1.score -= m.points;
     } else {
-        state->player2.score -= m.pointsEarned;
+        state->p2.score -= m.points;
     }
     return 1;
 }
 
-static int redoSingleStep(GameState *state) {
+static int redoSingleStep(Game *state) {
     if (!canRedo(state)) {
         return 0;
     }
@@ -59,60 +59,60 @@ static int redoSingleStep(GameState *state) {
     state->undoTop++;
     state->undoStack[state->undoTop] = m;
     state->board[m.row][m.col] = m.piece;
-    state->moveCount++;
-    state->currentTurn = (m.player == PLAYER_1) ? PLAYER_2 : PLAYER_1;
+    state->moves++;
+    state->turn = (m.player == P1) ? P2 : P1;
 
-    if (m.player == PLAYER_1) {
-        state->player1.score += m.pointsEarned;
+    if (m.player == P1) {
+        state->p1.score += m.points;
     } else {
-        state->player2.score += m.pointsEarned;
+        state->p2.score += m.points;
     }
     return 1;
 }
 
-int undoMove(GameState *state) {
+int undoMove(Game *state) {
     if (!canUndo(state)) {
         return 0;
     }
-    int isPvC = (state->mode == MODE_PVC);
+    int isPvC = (state->mode == PVC);
     int undone = 0;
     undone += undoSingleStep(state);
     if (isPvC && undone == 1 &&
-        state->redoStack[state->redoTop].player == PLAYER_2 &&
+        state->redoStack[state->redoTop].player == P2 &&
         canUndo(state)) {
         undone += undoSingleStep(state);
     }
     return undone;
 }
 
-int redoMove(GameState *state) {
+int redoMove(Game *state) {
     if (!canRedo(state)) {
         return 0;
     }
-    int isPvC = (state->mode == MODE_PVC);
+    int isPvC = (state->mode == PVC);
     int redone = 0;
     redone += redoSingleStep(state);
     if (isPvC && redone == 1 &&
-        state->undoStack[state->undoTop].player == PLAYER_1 &&
+        state->undoStack[state->undoTop].player == P1 &&
         canRedo(state)) {
         redone += redoSingleStep(state);
     }
     return redone;
 }
 
-void restartGame(GameState *state) {
+void restartGame(Game *state) {
     if (state == NULL) {
         return;
     }
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
-            state->board[r][c] = EMPTY_CELL;
+            state->board[r][c] = EMPTY;
         }
     }
 
     initHistory(state);
-    state->player1.score = 0;
-    state->player2.score = 0;
-    state->currentTurn = PLAYER_1;
-    state->moveCount = 0;
+    state->p1.score = 0;
+    state->p2.score = 0;
+    state->turn = P1;
+    state->moves = 0;
 }

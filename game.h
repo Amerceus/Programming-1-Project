@@ -6,7 +6,7 @@
 int putoplace(int row, int col, char piece, char board[ROWS][COLS]);
 int moving(int col, char piece, char board[ROWS][COLS]);
 void boardbeginning(char board[ROWS][COLS]);
-void HUDprint(GameState *gameState);
-void newgame(GameState *gameState, int mode);
-void playing(GameState *gameState);
+void HUDprint(Game *gameState);
+void newgame(Game *gameState, int mode);
+void playing(Game *gameState);
 #endif

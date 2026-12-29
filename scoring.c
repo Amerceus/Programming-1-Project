@@ -7,13 +7,13 @@ static int inBounds(int row, int col) {
 
 static int pointsForChain(int chainLength) {
     if (chainLength == 4) {
-        return SCORE_CHAIN_4;
+        return PTS_4;
     } else if (chainLength == 5) {
-        return SCORE_CHAIN_5;
+        return PTS_5;
     } else if (chainLength == 6) {
-        return SCORE_CHAIN_6;
+        return PTS_6;
     } else if (chainLength == 7) {
-        return SCORE_CHAIN_7;
+        return PTS_7;
     }
     return 0;
 }
@@ -33,7 +33,7 @@ static int countDirection(char board[ROWS][COLS], int startRow, int startCol, in
 }
 
 int calculatecurrentscore(char board[ROWS][COLS], int row, int col, char piece) {
-    if (board == NULL || piece == EMPTY_CELL || !inBounds(row, col)) {
+    if (board == NULL || piece == EMPTY || !inBounds(row, col)) {
         return 0;
     }
 
